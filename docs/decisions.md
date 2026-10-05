@@ -18,3 +18,11 @@
 - Why: Streamlit = UI with pure Python, no HTML/CSS needed
 - Alternative: Next.js (more work, separate frontend)
 - Learned: Streamlit reruns the whole script on every interaction
+
+## Step 4: Req 3 – OpenRouter API call
+- What: openai client with base_url to OpenRouter, model openai/gpt-5-mini,
+  messages with system + user role
+- Why: OpenRouter is OpenAI-compatible → same client, only base_url changes
+- Alternative: requests library (raw HTTP, more code), LangChain (later)
+- Learned: send → extract (choices[0].message.content) → display (st.markdown);
+  the answer has the role "assistant"
