@@ -445,7 +445,7 @@ wheels = [
 [[package]]
 name = "junsuk-ae-afa-updated0209-1-6"
 version = "0.1.0"
-source = { editable = "." }
+source = { virtual = "." }
 dependencies = [
     { name = "openai" },
     { name = "python-dotenv" },

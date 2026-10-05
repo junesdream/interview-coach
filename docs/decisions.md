@@ -11,3 +11,10 @@
 - Why: the openai client works with OpenRouter (OpenAI-compatible API)
 - Alternative: LangChain (later, as a hard optional task)
 - Learned: .env in .gitignore → API key stays private
+- Removed package structure because the Streamlit app does not require an installable package.
+
+## Step 3: Req 2 -Streamlit-UI
+- What: selectbox (type), text_input (role), text_area (question), button
+- Why: Streamlit = UI with pure Python, no HTML/CSS needed
+- Alternative: Next.js (more work, separate frontend)
+- Learned: Streamlit reruns the whole script on every interaction
