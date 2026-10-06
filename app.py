@@ -3,7 +3,7 @@ import streamlit as st
 from dotenv import load_dotenv
 from openai import OpenAI
 from prompts import PROMPTS, LENGTH_RULE 
-from guard import check_input, GUARD_RULE, MAX_INPUT_LEN, MAX_ROLE_LEN
+from guard import check_input, GUARD_RULE, MAX_INPUT_LEN, MAX_ROLE_LEN, MAX_JD_LEN
 
 load_dotenv()
 
@@ -28,12 +28,20 @@ st.title("🎯 Interview Coach")
 interview_type = st.selectbox("Interview type", ["Technical", "Behavioral"])
 role = st.text_input("Role", placeholder="e.g. Python Backend Developer")
 user_input = st.text_area("Your question or topic")
+job_description = st.text_area(
+    "Job description (optional)",
+    height=150,
+    placeholder="Paste the job ad here",
+)
 
 if st.button("Send"):
     # check input before the API call (no cost for blocked requests)
     error = check_input(user_input, MAX_INPUT_LEN)
     if not error and role:
         error = check_input(role, MAX_ROLE_LEN)
+
+    if not error and job_description:
+        error = check_input(job_description, MAX_JD_LEN)
     
     if error:
         st.error(error)
@@ -50,13 +58,21 @@ if st.button("Send"):
     with st.expander("System prompt used"):
         st.code(system_prompt)
 
+    # job ad is user content → goes into the user message, not the system prompt
+    user_content = user_input
+    if job_description:
+        user_content = (
+            f"Job description:\n<<<\n{job_description}\n>>>\n\n"
+            f"My request: {user_input}"
+        )
+
     try:
         with st.spinner("Thinking..."):
             response = client.chat.completions.create(
                 model=model,
                 messages=[
                     {"role": "system", "content": system_prompt},
-                    {"role": "user", "content": user_input},
+                    {"role": "user", "content": user_content},
                 ],
                 temperature=temperature,
                 max_tokens=max_tokens,

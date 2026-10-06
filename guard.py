@@ -1,5 +1,6 @@
 MAX_INPUT_LEN = 1000
 MAX_ROLE_LEN = 100  # role is inserted into the system prompt, so keep it short
+MAX_JD_LEN = 5000  # job ads are longer than questions
 
 # simple keyword check against prompt injection (case-insensitive)
 BLOCKED_PATTERNS = [

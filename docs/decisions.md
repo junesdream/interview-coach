@@ -60,3 +60,12 @@
 - Alternative: fixed settings in code (no experiments possible)
 - Learned: gpt-5-mini seems to ignore temperature (see settings-test.md);
   reasoning effort is passed via extra_body (OpenRouter parameter)
+
+## Step 9: Job description field (Medium 6)
+- What: optional text area for a job ad; checked by guard (max 5000 chars);
+  sent in the user message between <<< >>> delimiters
+- Why: questions tailored to a real job; job ad is untrusted user content,
+  so it does NOT go into the system prompt
+- Alternative: real RAG with embeddings + vector DB (Sprint 2)
+- Learned: this is context injection, not RAG (no retrieval step);
+  test with a real job ad → questions matched its tech stack (AI, React/TS, cloud)
