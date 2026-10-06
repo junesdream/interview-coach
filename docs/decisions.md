@@ -69,3 +69,12 @@
 - Alternative: real RAG with embeddings + vector DB (Sprint 2)
 - Learned: this is context injection, not RAG (no retrieval step);
   test with a real job ad → questions matched its tech stack (AI, React/TS, cloud)
+  
+## Step 10: Chatbot with memory (Hard 1)
+- What: st.session_state.messages stores the chat; st.chat_input + st.chat_message;
+  whole history is sent with every API call; "New interview" button clears it
+- Why: LLMs are stateless → history must be sent as context;
+  Streamlit reruns the script → session_state survives reruns
+- Alternative: LangChain memory (Hard 2, later)
+- Learned: test proved memory (model shortened ITS OWN previous question);
+  problems: questions too hard without seniority level, cost grows with chat length

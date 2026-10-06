@@ -2,7 +2,7 @@ import os
 import streamlit as st
 from dotenv import load_dotenv
 from openai import OpenAI
-from prompts import PROMPTS, LENGTH_RULE 
+from prompts import PROMPTS, LENGTH_RULE
 from guard import check_input, GUARD_RULE, MAX_INPUT_LEN, MAX_ROLE_LEN, MAX_JD_LEN
 
 load_dotenv()
@@ -10,10 +10,10 @@ load_dotenv()
 # OpenRouter is OpenAI-compatible, only the base_url changes
 client = OpenAI(
     base_url="https://openrouter.ai/api/v1",
-    api_key=os.getenv("OPENROUTER_API_KEY")
-)   
+    api_key=os.getenv("OPENROUTER_API_KEY"),
+)
 
-# developer settings, kept separate from the user UI (Medium 9)
+# Developer settings, kept separate from the user UI
 with st.sidebar.expander("Developer settings", expanded=True):
     technique = st.selectbox("Prompting technique", list(PROMPTS.keys()))
     model = st.selectbox(
@@ -23,62 +23,80 @@ with st.sidebar.expander("Developer settings", expanded=True):
     max_tokens = st.slider("Max tokens", 500, 8000, 4000, 500)
     effort = st.selectbox("Reasoning effort", ["low", "medium", "high"], index=1)
 
-st.title("🎯 Interview Coach")
+# Chat memory that survives Streamlit reruns
+if "messages" not in st.session_state:
+    st.session_state.messages = []
 
+# Start a fresh interview
+if st.sidebar.button("New interview"):
+    st.session_state.messages = []
+    st.rerun()
+
+st.title("🎯 Interview Coach")
 interview_type = st.selectbox("Interview type", ["Technical", "Behavioral"])
 role = st.text_input("Role", placeholder="e.g. Python Backend Developer")
-user_input = st.text_area("Your question or topic")
 job_description = st.text_area(
-    "Job description (optional)",
-    height=150,
-    placeholder="Paste the job ad here",
+    "Job description (optional)", height=150, placeholder="Paste the job ad here"
 )
 
-if st.button("Send"):
+# role is inserted into the system prompt, so it needs the fallback
+system_prompt = PROMPTS[technique].format(
+    role=role or "software developer",
+    interview_type=interview_type.lower(),
+)
+system_prompt += LENGTH_RULE + GUARD_RULE
+
+with st.sidebar.expander("System prompt used"):
+    st.code(system_prompt)
+
+# Show the chat history as speech bubbles
+for msg in st.session_state.messages:
+    with st.chat_message(msg["role"]):
+        st.markdown(msg["content"])
+
+# Chat input replaces text_area + Send button
+user_input = st.chat_input("Ask a question or answer the interviewer")
+
+if user_input:
     # check input before the API call (no cost for blocked requests)
     error = check_input(user_input, MAX_INPUT_LEN)
     if not error and role:
         error = check_input(role, MAX_ROLE_LEN)
-
     if not error and job_description:
         error = check_input(job_description, MAX_JD_LEN)
-    
     if error:
         st.error(error)
         st.stop()
 
-    # role is inserted into the system prompt, so it needs the fallback and the check
-    system_prompt = PROMPTS[technique].format(
-        role=role or "software developer",         
-        interview_type=interview_type.lower(),
-    )
-    system_prompt += LENGTH_RULE
-    system_prompt += GUARD_RULE
+    # Store and show the user message
+    st.session_state.messages.append({"role": "user", "content": user_input})
+    with st.chat_message("user"):
+        st.markdown(user_input)
 
-    with st.expander("System prompt used"):
-        st.code(system_prompt)
-
-    # job ad is user content → goes into the user message, not the system prompt
-    user_content = user_input
+    # LLM is stateless → send system prompt + job ad + whole history
+    api_messages = [{"role": "system", "content": system_prompt}]
     if job_description:
-        user_content = (
-            f"Job description:\n<<<\n{job_description}\n>>>\n\n"
-            f"My request: {user_input}"
+        # job ad is user content → user message, not system prompt
+        api_messages.append(
+            {"role": "user", "content": f"Job description:\n<<<\n{job_description}\n>>>"}
         )
+    api_messages += st.session_state.messages
 
-    try:
-        with st.spinner("Thinking..."):
-            response = client.chat.completions.create(
-                model=model,
-                messages=[
-                    {"role": "system", "content": system_prompt},
-                    {"role": "user", "content": user_content},
-                ],
-                temperature=temperature,
-                max_tokens=max_tokens,
-                # OpenRouter-specific parameter, not part of the openai client
-                extra_body={"reasoning": {"effort": effort}},
-            )
-        st.markdown(response.choices[0].message.content)
-    except Exception as e:
-        st.error(f"Request failed: {e}")
+    with st.chat_message("assistant"):
+        try:
+            with st.spinner("Thinking..."):
+                response = client.chat.completions.create(
+                    model=model,
+                    messages=api_messages,
+                    temperature=temperature,
+                    max_tokens=max_tokens,
+                    # OpenRouter-specific parameter, not part of the openai client
+                    extra_body={"reasoning": {"effort": effort}},
+                )
+            answer = response.choices[0].message.content
+            st.markdown(answer)
+            # Store the answer so the next call knows it
+            st.session_state.messages.append({"role": "assistant", "content": answer})
+        except Exception as e:
+            st.session_state.messages.pop()  # remove the unanswered user message
+            st.error(f"Request failed: {e}")
