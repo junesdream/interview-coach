@@ -12,10 +12,16 @@ client = OpenAI(
     base_url="https://openrouter.ai/api/v1",
     api_key=os.getenv("OPENROUTER_API_KEY")
 )   
-MODEL = "openai/gpt-5-mini"
 
-# developer setting, kept in the sidebar
-technique = st.sidebar.selectbox("Prompting Technique", list(PROMPTS.keys()))
+# developer settings, kept separate from the user UI (Medium 9)
+with st.sidebar.expander("Developer settings", expanded=True):
+    technique = st.selectbox("Prompting technique", list(PROMPTS.keys()))
+    model = st.selectbox(
+        "Model", ["openai/gpt-5-mini", "openai/gpt-5-nano", "openai/gpt-5"]
+    )
+    temperature = st.slider("Temperature", 0.0, 2.0, 1.0, 0.1)
+    max_tokens = st.slider("Max tokens", 500, 8000, 4000, 500)
+    effort = st.selectbox("Reasoning effort", ["low", "medium", "high"], index=1)
 
 st.title("🎯 Interview Coach")
 
@@ -44,13 +50,19 @@ if st.button("Send"):
     with st.expander("System prompt used"):
         st.code(system_prompt)
 
-    with st.spinner("Thinking..."):
-        response = client.chat.completions.create(
-            model=MODEL,
-            messages=[
-                {"role": "system", "content": system_prompt},
-                {"role": "user", "content": user_input},
-            ],
-        )
-
-    st.markdown(response.choices[0].message.content)
+    try:
+        with st.spinner("Thinking..."):
+            response = client.chat.completions.create(
+                model=model,
+                messages=[
+                    {"role": "system", "content": system_prompt},
+                    {"role": "user", "content": user_input},
+                ],
+                temperature=temperature,
+                max_tokens=max_tokens,
+                # OpenRouter-specific parameter, not part of the openai client
+                extra_body={"reasoning": {"effort": effort}},
+            )
+        st.markdown(response.choices[0].message.content)
+    except Exception as e:
+        st.error(f"Request failed: {e}")

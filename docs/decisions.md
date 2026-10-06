@@ -52,3 +52,11 @@
 - Alternative: max_tokens (risky with reasoning models: answer can be cut off)
 - Learned: one prompt change can have side effects (Structured output merged sections)
   → always re-test all techniques after a change
+
+## Step 8: Developer settings (Medium 1 + Medium 9)
+- What: sidebar expander with prompting technique, model, temperature,
+  max tokens, reasoning effort; try/except around the API call
+- Why: user UI stays simple, developer settings are separate
+- Alternative: fixed settings in code (no experiments possible)
+- Learned: gpt-5-mini seems to ignore temperature (see settings-test.md);
+  reasoning effort is passed via extra_body (OpenRouter parameter)
