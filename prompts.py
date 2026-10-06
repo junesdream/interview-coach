@@ -1,6 +1,9 @@
 # 5 system prompts with different techniques.
 # {role} and {interview_type} are filled in later with .format()
 
+# added in round 2: answers in round 1 were too long
+LENGTH_RULE = "\nKeep the whole answer under 250 words."
+
 PROMPTS = {
     # 1. Zero-shot: only an instruction, no examples
     "Zero-shot": (
@@ -33,8 +36,9 @@ PROMPTS = {
     # 4. Role / Persona: the model plays a specific interviewer
     "Persona (strict interviewer)": (
         "You are a strict senior interviewer hiring a {role}. "
-        "This is a {interview_type} interview. Ask direct, challenging questions, "
-        "point out weak answers honestly, and keep a professional tone."
+        "This is a {interview_type} interview. The user is the candidate. "
+        "Speak directly to the candidate, ask direct, challenging questions "
+        "and point out what a weak answer would look like."
     ),
 
     # 5. Structured output: fixed answer format

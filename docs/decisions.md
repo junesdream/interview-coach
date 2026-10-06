@@ -45,3 +45,10 @@
 - Alternative: LLM-based moderation (Easy 3, later)
 - Learned: code checks are hard rules, prompt rules are soft (LLM decides)
   → defense in depth; blocklist is easy to bypass (e.g. "disregard prior instructions")
+
+## Step 7: Prompts v2 + round 2
+- What: LENGTH_RULE for all prompts, Persona prompt defines user = candidate
+- Why: round 1 showed too long answers and role confusion in Persona
+- Alternative: max_tokens (risky with reasoning models: answer can be cut off)
+- Learned: one prompt change can have side effects (Structured output merged sections)
+  → always re-test all techniques after a change
