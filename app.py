@@ -2,6 +2,7 @@ import os
 import streamlit as st
 from dotenv import load_dotenv
 from openai import OpenAI
+from prompts import PROMPTS 
 
 # Load environment variables
 load_dotenv()
@@ -12,6 +13,9 @@ client = OpenAI(
     api_key=os.getenv("OPENROUTER_API_KEY")
 )   
 MODEL = "openai/gpt-5-mini"
+
+# Develover settings: choose prompting technique
+technique = st.sidebar.selectbox("Prompting Technique", list(PROMPTS.keys()))
 
 # Page title
 st.title("🎯 Interview Coach")
@@ -25,20 +29,25 @@ user_input = st.text_area("Your question or topic")
 
 # st.button returns True only on the rerun triggered by the click
 if st.button("Send"):
-    # Preliminary System Prompt (5 variants to follow in Step 5)
-    system_prompt = ( 
-        f"You are an interview coach for a {role}. "
-        f"Help the user prepare for a {interview_type.lower()} interview. "
+    # Fill placeholders {role} and {interview_type} in the chosen prompt
+    system_prompt = PROMPTS[technique].format(
+        role=role or "software developer",         
+        interview_type=interview_type.lower(),
     )
 
+    # Show the used prompt (helps to compare techniques)
+    with st.expander("System prompt used"):
+        st.code(system_prompt)
+
+    # Call OpenRouter
     with st.spinner("Thinking..."):
         response = client.chat.completions.create(
             model=MODEL,
             messages=[
                 {"role": "system", "content": system_prompt},
-                {"role": "user", "content": user_input}
+                {"role": "user", "content": user_input},
             ],
         )
-        # Model response = "assistant" role
-        st.markdown(response.choices[0].message.content)
 
+    # Model response = "assistant" role
+    st.markdown(response.choices[0].message.content)

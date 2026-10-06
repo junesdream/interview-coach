@@ -5,6 +5,7 @@
 - Why: real use case for my own job applications
 - Alternative: tech only (too narrow), 3 separate apps (too much time)
 - Learned: start with a small scope, extend later
+- Starter apps 1 + 2 combined; 3–5 as possible extensions
 
 ## Step 2: Setup
 - What: uv, streamlit, openai, python-dotenv; API key in .env
@@ -26,3 +27,12 @@
 - Alternative: requests library (raw HTTP, more code), LangChain (later)
 - Learned: send → extract (choices[0].message.content) → display (st.markdown);
   the answer has the role "assistant"
+
+## Step 5: Req 4 – 5 system prompts
+- What: prompts.py with 5 techniques (Zero-shot, Few-shot, Chain-of-Thought,
+  Persona, Structured output); selectable in the sidebar
+- Why: separate prompts from UI code → easier to compare and change;
+  same input for all techniques → fair comparison
+- Alternative: one prompt hardcoded in app.py (no comparison possible)
+- Learned: .format() fills placeholders; few-shot examples control style and format;
+  results: see docs/prompt-comparison.md
