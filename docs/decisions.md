@@ -36,3 +36,12 @@
 - Alternative: one prompt hardcoded in app.py (no comparison possible)
 - Learned: .format() fills placeholders; few-shot examples control style and format;
   results: see docs/prompt-comparison.md
+
+## Step 6: Req 5 – Security guard
+- What: guard.py with 3 layers: input validation (empty, max length),
+  blocklist against prompt injection, GUARD_RULE appended to every system prompt
+- Why: block misuse before the API call (saves cost); role field is inserted
+  into the system prompt, so it is checked too
+- Alternative: LLM-based moderation (Easy 3, later)
+- Learned: code checks are hard rules, prompt rules are soft (LLM decides)
+  → defense in depth; blocklist is easy to bypass (e.g. "disregard prior instructions")
