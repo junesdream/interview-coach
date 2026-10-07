@@ -1,7 +1,7 @@
 [project]
 name = "junsuk-ae-afa-updated0209-1-6"
 version = "0.1.0"
-description = "Add your description here"
+description = "AI interview practice app built with Streamlit and OpenRouter"
 readme = "README.md"
 authors = [
     { name = "junesdream", email = "norisori@gmail.com" }
