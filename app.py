@@ -89,10 +89,8 @@ if user_input:
     if job_description:
         # job ad is user content → user message, not system prompt
         api_messages.append(
-            {
-                "role": "user",
-                "content": f"Job description:\n<<<\n{job_description}\n>>>",
-            }
+            {"role": "user", "content": f"Job description:\n<<<\n{job_description}\n>>>\n"
+             "Base your questions on the requirements in this job description."},
         )
     api_messages += st.session_state.messages
 
@@ -108,9 +106,10 @@ if user_input:
                     extra_body={"reasoning": {"effort": effort}},
                 )
             answer = response.choices[0].message.content
-            st.markdown(answer)
-            # Store the answer so the next call knows it
-            st.session_state.messages.append({"role": "assistant", "content": answer})
+            if not answer:  # reasoning can use all tokens → empty answer
+                st.session_state.messages.pop()
+                st.warning("Empty answer. Try more max tokens or lower reasoning effort.")
+                st.stop()
         except APIError as e:
             st.session_state.messages.pop()  # remove the unanswered user message
             st.error(f"Request failed: {e}")
