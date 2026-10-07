@@ -3,6 +3,9 @@
 
 # added in round 2: answers in round 1 were too long
 LENGTH_RULE = "\nKeep the whole answer under 250 words."
+# difficulty level (Easy 4) and interviewer tone (Easy 7)
+LEVEL_RULE = "\nThe candidate is {seniority} level. Match the difficulty of the questions to this level."
+STYLE_RULE = "\nInterviewer tone: {style}."
 
 PROMPTS = {
     # 1. Zero-shot: only an instruction, no examples

@@ -5,9 +5,10 @@ from dotenv import load_dotenv
 from openai import APIError, OpenAI
 
 from guard import GUARD_RULE, MAX_INPUT_LEN, MAX_JD_LEN, MAX_ROLE_LEN, check_input
-from prompts import LENGTH_RULE, PROMPTS
+from prompts import LENGTH_RULE, LEVEL_RULE, PROMPTS, STYLE_RULE
 
 load_dotenv()
+st.set_page_config(page_title="Interview Coach", page_icon="🎯")
 
 # OpenRouter is OpenAI-compatible, only the base_url changes
 client = OpenAI(
@@ -35,7 +36,13 @@ if st.sidebar.button("New interview"):
     st.rerun()
 
 st.title("🎯 Interview Coach")
-interview_type = st.selectbox("Interview type", ["Technical", "Behavioral"])
+st.caption("Pick a role, paste a job ad (optional) and start chatting.")
+
+# three settings side by side
+col1, col2, col3 = st.columns(3)
+interview_type = col1.selectbox("Interview type", ["Technical", "Behavioral"])
+seniority = col2.selectbox("Seniority", ["Junior", "Mid", "Senior"])
+style = col3.selectbox("Interviewer tone", ["friendly", "neutral", "strict"], index=1)
 role = st.text_input("Role", placeholder="e.g. Python Backend Developer")
 job_description = st.text_area(
     "Job description (optional)", height=150, placeholder="Paste the job ad here"
@@ -46,6 +53,8 @@ system_prompt = PROMPTS[technique].format(
     role=role or "software developer",
     interview_type=interview_type.lower(),
 )
+system_prompt += LEVEL_RULE.format(seniority=seniority.lower())
+system_prompt += STYLE_RULE.format(style=style)
 system_prompt += LENGTH_RULE + GUARD_RULE
 
 with st.sidebar.expander("System prompt used"):

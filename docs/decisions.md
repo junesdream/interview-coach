@@ -78,3 +78,11 @@
 - Alternative: LangChain memory (Hard 2, later)
 - Learned: test proved memory (model shortened ITS OWN previous question);
   problems: questions too hard without seniority level, cost grows with chat length
+
+  ## Step 11: Seniority + tone + UI polish (Easy 4, Easy 7)
+- What: seniority and tone dropdowns in 3 columns, added to the system prompt
+  via LEVEL_RULE / STYLE_RULE; page title, icon and caption
+- Why: questions were too hard for juniors (finding from step 10)
+- Alternative: placeholders inside every prompt (more changes, harder to compare)
+- Learned: seniority works, tone is hardly visible in one question,
+  persona conflicts with a friendly tone (see level-tone-test.md)
