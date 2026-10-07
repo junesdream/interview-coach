@@ -29,6 +29,9 @@ Five system prompts with different prompting techniques can be compared, and a s
 | 📄 **Job Description Input** | Questions tailored to a pasted job ad |
 | 💬 **Chat with Memory** | Mock interview with full conversation history |
 | 📝 **Documented Experiments** | Prompt comparison (2 rounds), security and settings tests |
+| 🎚️ **Seniority & Tone** | Junior / Mid / Senior level and friendly / neutral / strict interviewer |
+| 💰 **Cost Tracking** | Tokens and cost per request, total cost per interview |
+| 🤖 **AI Critique** | Project reviewed by Claude Code, two fixes applied |
 
 ---
 
@@ -123,12 +126,13 @@ Results of the manual evaluation (2 rounds): 👉 [`docs/prompt-comparison.md`](
 - **Cost:** the whole chat history is sent with every message → longer chats cost more tokens.
 - **Difficulty:** questions can be too hard for junior roles (no seniority level yet).
 - **Job description:** context injection, not real RAG (no embeddings / retrieval).
+- **Tone:** friendly and strict questions sounded the same; the Persona prompt overrides the tone setting.
+- **Cost:** input tokens grew from 108 to 154 after one more message.
 
 ---
 
 ## 🔭 Next Steps
 
-- Seniority level (junior / mid / senior)
 - LLM-as-a-judge to evaluate prompts automatically
 - LLM-based moderation in addition to the blocklist
 - v2 with a FastAPI backend and Next.js frontend
@@ -143,6 +147,8 @@ Results of the manual evaluation (2 rounds): 👉 [`docs/prompt-comparison.md`](
 | [`docs/prompt-comparison.md`](docs/prompt-comparison.md) | prompt evaluation, rounds 1 and 2 |
 | [`docs/security-tests.md`](docs/security-tests.md) | security guard tests |
 | [`docs/settings-test.md`](docs/settings-test.md) | temperature test |
+| [`docs/level-tone-test.md`](docs/level-tone-test.md) | seniority and tone test |
+| [`docs/ai-critique.md`](docs/ai-critique.md) | AI critique and my decisions |
 
 ---
 
