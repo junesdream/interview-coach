@@ -95,3 +95,10 @@
 - Alternative: OpenRouter usage accounting in the response
 - Learned: input tokens grew from 108 to 154 after one more message;
   "$" in Streamlit text starts a math formula → used "USD"
+
+## Step 13: Interview fortune (own idea, just for fun)
+- What: birthday + interview date → zodiac sign, Chinese zodiac, biorhythm
+  (calculated in fortune.py) → LLM writes a playful horoscope + one real tip
+- Why: creative own feature; code calculates, LLM only writes the text
+- Alternative: let the LLM calculate everything (LLMs make math mistakes)
+- Learned: timezone matters for "today" (Seoul vs. Berlin) → ZoneInfo

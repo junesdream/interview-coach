@@ -1,10 +1,13 @@
 import os
+from datetime import date, datetime
+from zoneinfo import ZoneInfo
 
 import httpx
 import streamlit as st
 from dotenv import load_dotenv
 from openai import APIError, OpenAI
 
+from fortune import biorhythm, chinese_animal, zodiac_sign
 from guard import GUARD_RULE, MAX_INPUT_LEN, MAX_JD_LEN, MAX_ROLE_LEN, check_input
 from prompts import LENGTH_RULE, LEVEL_RULE, PROMPTS, STYLE_RULE
 
@@ -63,6 +66,41 @@ role = st.text_input("Role", placeholder="e.g. Python Backend Developer")
 job_description = st.text_area(
     "Job description (optional)", height=150, placeholder="Paste the job ad here"
 )
+# just-for-fun feature: code calculates, LLM writes
+today = datetime.now(tz=ZoneInfo("Europe/Berlin")).date()
+with st.expander("🔮 Interview fortune (just for fun)"):
+    fcol1, fcol2 = st.columns(2)
+    birthday = fcol1.date_input(
+        "Your birthday", value=date(1995, 1, 1),
+        min_value=date(1940, 1, 1), max_value=today(),
+    )
+    interview_day = fcol2.date_input("Interview date", value=today())
+
+    if st.button("Read my fortune"):
+        sign = zodiac_sign(birthday)
+        animal = chinese_animal(birthday)
+        rhythm = biorhythm(birthday, interview_day)
+
+        st.write(f"**{sign}** · **{animal}**")
+        st.bar_chart({"biorhythm": rhythm})
+
+        fortune_prompt = (
+            f"Write a short, playful interview horoscope (max 80 words) "
+            f"for a {role or 'software developer'} candidate. "
+            f"Zodiac: {sign}. Chinese zodiac: {animal}. "
+            f"Biorhythm on interview day (-100 to 100): {rhythm}. "
+            "End with one real, practical interview tip. Say it is just for fun."
+        )
+        try:
+            with st.spinner("Reading the stars..."):
+                fortune = client.chat.completions.create(
+                    model=model,
+                    messages=[{"role": "user", "content": fortune_prompt}],
+                    extra_body={"reasoning": {"effort": "low"}},  # fast and cheap
+                )
+            st.markdown(fortune.choices[0].message.content)
+        except APIError as e:
+            st.error(f"Request failed: {e}")
 
 # role is inserted into the system prompt, so it needs the fallback
 system_prompt = PROMPTS[technique].format(
