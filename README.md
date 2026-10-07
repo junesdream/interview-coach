@@ -32,7 +32,7 @@ Five system prompts with different prompting techniques can be compared, and a s
 | 🎚️ **Seniority & Tone** | Junior / Mid / Senior level and friendly / neutral / strict interviewer |
 | 💰 **Cost Tracking** | Tokens and cost per request, total cost per interview |
 | 🤖 **AI Critique** | Project reviewed by Claude Code, two fixes applied |
-
+| 🔮 **Interview Fortune** | Just for fun: zodiac, Chinese zodiac and biorhythm (calculated in code) + LLM horoscope with a real tip |
 ---
 
 ## 🛠️ Tech Stack
@@ -65,6 +65,7 @@ Five system prompts with different prompting techniques can be compared, and a s
 | `prompts.py` | 5 system prompts + length rule |
 | `guard.py` | input checks, blocklist, guard rule |
 | `docs/` | decisions and test results |
+| `fortune.py` | zodiac, Chinese zodiac, biorhythm calculation |
 
 ---
 
