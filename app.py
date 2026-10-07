@@ -1,5 +1,6 @@
 import os
 
+import httpx
 import streamlit as st
 from dotenv import load_dotenv
 from openai import APIError, OpenAI
@@ -15,6 +16,18 @@ client = OpenAI(
     base_url="https://openrouter.ai/api/v1",
     api_key=os.getenv("OPENROUTER_API_KEY"),
 )
+# load prices once per hour, not on every rerun
+@st.cache_data(ttl=3600)
+def get_prices(model_id: str) -> tuple[float, float]:
+    """Return USD price per token (input, output) from OpenRouter."""
+    try:
+        data = httpx.get("https://openrouter.ai/api/v1/models", timeout=10).json()["data"]
+    except httpx.HTTPError:
+        return 0.0, 0.0
+    for m in data:
+        if m["id"] == model_id:
+            return float(m["pricing"]["prompt"]), float(m["pricing"]["completion"])
+    return 0.0, 0.0
 
 # Developer settings, kept separate from the user UI
 with st.sidebar.expander("Developer settings", expanded=True):
@@ -29,10 +42,13 @@ with st.sidebar.expander("Developer settings", expanded=True):
 # Chat memory that survives Streamlit reruns
 if "messages" not in st.session_state:
     st.session_state.messages = []
+if "total_cost" not in st.session_state:
+    st.session_state.total_cost = 0.0
 
 # Start a fresh interview
 if st.sidebar.button("New interview"):
     st.session_state.messages = []
+    st.session_state.total_cost = 0.0
     st.rerun()
 
 st.title("🎯 Interview Coach")
@@ -110,6 +126,21 @@ if user_input:
                 st.session_state.messages.pop()
                 st.warning("Empty answer. Try more max tokens or lower reasoning effort.")
                 st.stop()
-        except APIError as e:
+
+            st.markdown(answer)
+
+            # cost of this request (output tokens include reasoning tokens)
+            usage = response.usage
+            price_in, price_out = get_prices(model)
+            cost = usage.prompt_tokens * price_in + usage.completion_tokens * price_out
+            st.session_state.total_cost += cost
+            st.caption(
+                f"Tokens: {usage.prompt_tokens} in / {usage.completion_tokens} out · "
+                f"Cost: {cost:.5f} USD · Total: {st.session_state.total_cost:.5f} USD"
+            )
+
+            # store the answer so the next call knows it
+            st.session_state.messages.append({"role": "assistant", "content": answer})
+        except APIError as e:  # only API errors (network, auth, rate limit)
             st.session_state.messages.pop()  # remove the unanswered user message
             st.error(f"Request failed: {e}")

@@ -86,3 +86,12 @@
 - Alternative: placeholders inside every prompt (more changes, harder to compare)
 - Learned: seniority works, tone is hardly visible in one question,
   persona conflicts with a friendly tone (see level-tone-test.md)
+
+## Step 12: Cost per request (Medium 3)
+- What: prices from the OpenRouter models endpoint (cached 1 hour);
+  cost = prompt tokens × input price + completion tokens × output price;
+  total cost per interview in session_state
+- Why: show that cost grows with the chat history
+- Alternative: OpenRouter usage accounting in the response
+- Learned: input tokens grew from 108 to 154 after one more message;
+  "$" in Streamlit text starts a math formula → used "USD"
