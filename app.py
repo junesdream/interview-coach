@@ -1,9 +1,11 @@
 import os
+
 import streamlit as st
 from dotenv import load_dotenv
-from openai import OpenAI
-from prompts import PROMPTS, LENGTH_RULE
-from guard import check_input, GUARD_RULE, MAX_INPUT_LEN, MAX_ROLE_LEN, MAX_JD_LEN
+from openai import APIError, OpenAI
+
+from guard import GUARD_RULE, MAX_INPUT_LEN, MAX_JD_LEN, MAX_ROLE_LEN, check_input
+from prompts import LENGTH_RULE, PROMPTS
 
 load_dotenv()
 
@@ -78,7 +80,10 @@ if user_input:
     if job_description:
         # job ad is user content → user message, not system prompt
         api_messages.append(
-            {"role": "user", "content": f"Job description:\n<<<\n{job_description}\n>>>"}
+            {
+                "role": "user",
+                "content": f"Job description:\n<<<\n{job_description}\n>>>",
+            }
         )
     api_messages += st.session_state.messages
 
@@ -97,6 +102,6 @@ if user_input:
             st.markdown(answer)
             # Store the answer so the next call knows it
             st.session_state.messages.append({"role": "assistant", "content": answer})
-        except Exception as e:
+        except APIError as e:
             st.session_state.messages.pop()  # remove the unanswered user message
             st.error(f"Request failed: {e}")

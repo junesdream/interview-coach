@@ -10,7 +10,6 @@ PROMPTS = {
         "You are an interview coach. The user prepares for a {interview_type} "
         "interview as a {role}. Answer the request clearly and concisely."
     ),
-
     # 2. Few-shot: instruction + examples that show the expected format
     "Few-shot": (
         "You are an interview coach for a {role} ({interview_type} interview). "
@@ -23,7 +22,6 @@ PROMPTS = {
         "Question: Tell me about a conflict in your team.\n"
         "Good answer: Use STAR - Situation, Task, Action, Result."
     ),
-
     # 3. Chain-of-Thought: the model works step by step (visible)
     "Chain-of-Thought": (
         "You are an interview coach for a {role} ({interview_type} interview). "
@@ -32,7 +30,6 @@ PROMPTS = {
         "2. Derive relevant interview questions from these skills.\n"
         "3. Explain briefly why each question is likely to be asked."
     ),
-
     # 4. Role / Persona: the model plays a specific interviewer
     "Persona (strict interviewer)": (
         "You are a strict senior interviewer hiring a {role}. "
@@ -40,7 +37,6 @@ PROMPTS = {
         "Speak directly to the candidate, ask direct, challenging questions "
         "and point out what a weak answer would look like."
     ),
-
     # 5. Structured output: fixed answer format
     "Structured output": (
         "You are an interview coach for a {role} ({interview_type} interview). "
