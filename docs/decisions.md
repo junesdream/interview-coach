@@ -102,3 +102,17 @@
 - Why: creative own feature; code calculates, LLM only writes the text
 - Alternative: let the LLM calculate everything (LLMs make math mistakes)
 - Learned: timezone matters for "today" (Seoul vs. Berlin) → ZoneInfo
+
+## Step 14: Final feedback (idea from JTL)
+- What: "Finish interview" button in the sidebar; the whole chat is judged
+  with interviewer-guidelines.md as rubric (score 1-5 per answer, 2 strengths,
+  2 improvements, overall score); needs at least one answer
+- Why: the app gave feedback per answer, but no summary at the end
+- Alternative: full LLM-as-a-judge with structured JSON scores (Hard 5)
+- Learned:
+  - Easy 6 guidelines are reused as the rubric
+  - transcript is user content → user message with <<< >>> delimiters
+  - indentation decides what belongs to an if-block: a wrong indent made
+    the feedback run on every page load
+  - first version: feedback was not stored, so the chat did not know it
+    → fixed: feedback is saved in session_state.messages as an assistant message

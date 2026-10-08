@@ -33,7 +33,7 @@ Five system prompts with different prompting techniques can be compared, and a s
 | 💰 **Cost Tracking** | Tokens and cost per request, total cost per interview |
 | 🤖 **AI Critique** | Project reviewed by Claude Code, two fixes applied |
 | 🔮 **Interview Fortune** | Just for fun: zodiac, Chinese zodiac and biorhythm (calculated in code) + LLM horoscope with a real tip |
----
+| 📋 **Final Feedback** | "Finish interview" judges all answers with my interviewer guidelines as rubric |
 
 ## 🛠️ Tech Stack
 
@@ -129,6 +129,7 @@ Results of the manual evaluation (2 rounds): 👉 [`docs/prompt-comparison.md`](
 - **Job description:** context injection, not real RAG (no embeddings / retrieval).
 - **Tone:** friendly and strict questions sounded the same; the Persona prompt overrides the tone setting.
 - **Cost:** input tokens grew from 108 to 154 after one more message.
+- **Final feedback:** not stored in the chat history, so the chat does not know it.
 
 ---
 

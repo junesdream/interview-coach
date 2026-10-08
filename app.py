@@ -1,5 +1,6 @@
 import os
 from datetime import date, datetime
+from pathlib import Path
 from zoneinfo import ZoneInfo
 
 import httpx
@@ -53,6 +54,8 @@ if st.sidebar.button("New interview"):
     st.session_state.messages = []
     st.session_state.total_cost = 0.0
     st.rerun()
+    # end of interview: judge all answers at once
+finish = st.sidebar.button("Finish interview")
 
 st.title("🎯 Interview Coach")
 st.caption("Pick a role, paste a job ad (optional) and start chatting.")
@@ -118,6 +121,45 @@ with st.sidebar.expander("System prompt used"):
 for msg in st.session_state.messages:
     with st.chat_message(msg["role"]):
         st.markdown(msg["content"])
+
+# final feedback: my interviewer guidelines (Easy 6) are used as the rubric
+if finish:
+    # first user message is the request, so we need at least 2 user messages
+    user_messages = [m for m in st.session_state.messages if m["role"] == "user"]
+    if len(user_messages) < 2:
+        st.warning("Answer at least one question before finishing.")
+    else:
+        rubric = Path("docs/interviewer-guidelines.md").read_text()
+        transcript = "\n".join(
+            f"{m['role']}: {m['content']}" for m in st.session_state.messages
+        )
+        judge_prompt = (
+            "You are an experienced interviewer. Evaluate the candidate's answers "
+            "in the interview transcript using the rubric. For each answer give a "
+            "score 1-5 and one sentence why. Then list 2 strengths, 2 improvements "
+            "and an overall score 1-5. Keep it under 300 words.\n\n"
+            f"Rubric:\n{rubric}"
+        )
+        try:
+            with st.spinner("Evaluating your interview..."):
+                feedback = client.chat.completions.create(
+                    model=model,
+                    messages=[
+                        {"role": "system", "content": judge_prompt},
+                        # transcript is user content → user message with delimiters
+                        {"role": "user", "content": f"Transcript:\n<<<\n{transcript}\n>>>"},
+                    ],
+                    max_tokens=max_tokens,
+                    extra_body={"reasoning": {"effort": effort}},
+                )
+            result = feedback.choices[0].message.content
+            # store it in the chat history, so the next answers can refer to it
+            st.session_state.messages.append(
+                {"role": "assistant", "content": f"📋 **Final feedback**\n\n{result}"}
+            )
+            st.rerun()  # redraw: the feedback now appears as a chat bubble
+        except APIError as e:
+            st.error(f"Request failed: {e}")
 
 # Chat input replaces text_area + Send button
 user_input = st.chat_input("Ask a question or answer the interviewer")
