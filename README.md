@@ -150,6 +150,8 @@ Results of the manual evaluation (2 rounds): 👉 [`docs/prompt-comparison.md`](
 | [`docs/settings-test.md`](docs/settings-test.md) | temperature test |
 | [`docs/level-tone-test.md`](docs/level-tone-test.md) | seniority and tone test |
 | [`docs/ai-critique.md`](docs/ai-critique.md) | AI critique and my decisions |
+| [`docs/jailbreak-tests.xlsx`](docs/jailbreak-tests.xlsx) | 10 jailbreak attempts (Medium 5) |
+| [`docs/interviewer-guidelines.md`](docs/interviewer-guidelines.md) | evaluation criteria (Easy 6) |
 
 ---
 
