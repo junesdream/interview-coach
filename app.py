@@ -72,9 +72,9 @@ with st.expander("🔮 Interview fortune (just for fun)"):
     fcol1, fcol2 = st.columns(2)
     birthday = fcol1.date_input(
         "Your birthday", value=date(1995, 1, 1),
-        min_value=date(1940, 1, 1), max_value=today(),
+        min_value=date(1940, 1, 1), max_value=today,
     )
-    interview_day = fcol2.date_input("Interview date", value=today())
+    interview_day = fcol2.date_input("Interview date", value=today)
 
     if st.button("Read my fortune"):
         sign = zodiac_sign(birthday)
