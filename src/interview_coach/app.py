@@ -1,3 +1,4 @@
+import json
 import os
 from datetime import date, datetime
 from pathlib import Path
@@ -6,10 +7,12 @@ from zoneinfo import ZoneInfo
 import httpx
 import streamlit as st
 from dotenv import load_dotenv
+from feedback import InterviewFeedback, feedback_to_markdown
 from fortune import biorhythm, chinese_animal, zodiac_sign
 from guard import GUARD_RULE, MAX_INPUT_LEN, MAX_JD_LEN, MAX_ROLE_LEN, check_input
 from openai import APIError, OpenAI
 from prompts import LENGTH_RULE, LEVEL_RULE, PROMPTS, ROLE_RULE, STYLE_RULE
+from pydantic import ValidationError
 
 load_dotenv()
 st.set_page_config(page_title="Interview Coach", page_icon="🎯")
@@ -129,19 +132,19 @@ if finish:
         st.warning("Answer at least one question before finishing.")
     else:
         rubric = Path("docs/interviewer-guidelines.md").read_text()
-        transcript = "\n".join(
-            f"{m['role']}: {m['content']}" for m in st.session_state.messages
-        )
+        # keep the real roles: send the chat as JSON, not as plain text
+        transcript = json.dumps(st.session_state.messages, ensure_ascii=False, indent=2)
         judge_prompt = (
-            "You are an experienced interviewer. Evaluate the candidate's answers "
-            "in the interview transcript using the rubric. For each answer give a "
-            "score 1-5 and one sentence why. Then list 2 strengths, 2 improvements "
-            "and an overall score 1-5. Keep it under 300 words.\n\n"
+            "You are an experienced interviewer. The transcript is a JSON list of "
+            "messages. role 'assistant' is the interviewer, role 'user' is the "
+            "candidate. Only evaluate the candidate's answers using the rubric. "
+            "Scores go from 1 (poor) to 5 (excellent). Give 2 strengths and "
+            "2 improvements.\n\n"
             f"Rubric:\n{rubric}"
         )
         try:
             with st.spinner("Evaluating your interview..."):
-                feedback = client.chat.completions.create(
+                response = client.chat.completions.create(
                     model=model,
                     messages=[
                         {"role": "system", "content": judge_prompt},
@@ -150,15 +153,29 @@ if finish:
                     ],
                     max_tokens=max_tokens,
                     extra_body={"reasoning": {"effort": effort}},
+                    # structured output: the model must answer in this JSON schema
+                    response_format={
+                        "type": "json_schema",
+                        "json_schema": {
+                            "name": "interview_feedback",
+                            "strict": True,
+                            "schema": InterviewFeedback.model_json_schema(),
+                        },
+                    },
                 )
-            result = feedback.choices[0].message.content
+            # validate the JSON with Pydantic (like @Valid on a DTO in Spring)
+            feedback = InterviewFeedback.model_validate_json(
+                response.choices[0].message.content or ""
+            )
             # store it in the chat history, so the next answers can refer to it
             st.session_state.messages.append(
-                {"role": "assistant", "content": f"📋 **Final feedback**\n\n{result}"}
+                {"role": "assistant", "content": feedback_to_markdown(feedback)}
             )
             st.rerun()  # redraw: the feedback now appears as a chat bubble
         except APIError as e:
             st.error(f"Request failed: {e}")
+        except ValidationError:
+            st.error("No valid feedback received. Try again or raise Max tokens.")
 
 # Chat input replaces text_area + Send button
 user_input = st.chat_input("Ask a question or answer the interviewer")
