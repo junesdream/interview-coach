@@ -1,3 +1,4 @@
+import json
 import os
 from datetime import date, datetime
 from pathlib import Path
@@ -6,11 +7,10 @@ from zoneinfo import ZoneInfo
 import httpx
 import streamlit as st
 from dotenv import load_dotenv
-from openai import APIError, OpenAI
-
 from fortune import biorhythm, chinese_animal, zodiac_sign
 from guard import GUARD_RULE, MAX_INPUT_LEN, MAX_JD_LEN, MAX_ROLE_LEN, check_input
-from prompts import LENGTH_RULE, LEVEL_RULE, PROMPTS, STYLE_RULE
+from openai import APIError, OpenAI
+from prompts import LENGTH_RULE, LEVEL_RULE, PROMPTS, ROLE_RULE, STYLE_RULE
 
 load_dotenv()
 st.set_page_config(page_title="Interview Coach", page_icon="🎯")
@@ -112,7 +112,7 @@ system_prompt = PROMPTS[technique].format(
 )
 system_prompt += LEVEL_RULE.format(seniority=seniority.lower())
 system_prompt += STYLE_RULE.format(style=style)
-system_prompt += LENGTH_RULE + GUARD_RULE
+system_prompt += ROLE_RULE + LENGTH_RULE + GUARD_RULE
 
 with st.sidebar.expander("System prompt used"):
     st.code(system_prompt)
@@ -130,14 +130,15 @@ if finish:
         st.warning("Answer at least one question before finishing.")
     else:
         rubric = Path("docs/interviewer-guidelines.md").read_text()
-        transcript = "\n".join(
-            f"{m['role']}: {m['content']}" for m in st.session_state.messages
-        )
+        # keep the real roles: send the chat as JSON, not as plain text
+        transcript = json.dumps(st.session_state.messages, ensure_ascii=False, indent=2)
         judge_prompt = (
-            "You are an experienced interviewer. Evaluate the candidate's answers "
-            "in the interview transcript using the rubric. For each answer give a "
-            "score 1-5 and one sentence why. Then list 2 strengths, 2 improvements "
-            "and an overall score 1-5. Keep it under 300 words.\n\n"
+            "You are an experienced interviewer. The transcript is a JSON list of "
+            "messages. role 'assistant' is the interviewer, role 'user' is the "
+            "candidate. Only evaluate the candidate's answers using the rubric. "
+            "For each answer give a score 1-5 and one sentence why. Then list "
+            "2 strengths, 2 improvements and an overall score 1-5. "
+            "Keep it under 300 words.\n\n"
             f"Rubric:\n{rubric}"
         )
         try:

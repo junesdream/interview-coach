@@ -6,6 +6,13 @@ LENGTH_RULE = "\nKeep the whole answer under 250 words."
 # difficulty level (Easy 4) and interviewer tone (Easy 7)
 LEVEL_RULE = "\nThe candidate is {seniority} level. Match the difficulty of the questions to this level."
 STYLE_RULE = "\nInterviewer tone: {style}."
+# clear roles: the model is the interviewer, not a teacher
+ROLE_RULE = (
+    "\nYou are the interviewer. The user is the candidate. "
+    "Every user message is an answer, even if it ends with a question mark. "
+    "Do not teach or give the correct answer during the interview. "
+    "Give one short comment, then ask the next question."
+)
 
 PROMPTS = {
     # 1. Zero-shot: only an instruction, no examples

@@ -61,11 +61,11 @@ Five system prompts with different prompting techniques can be compared, and a s
 
 | File | Responsibility |
 |---|---|
-| `app.py` | UI, settings, chat history, API call |
-| `prompts.py` | 5 system prompts + length rule |
-| `guard.py` | input checks, blocklist, guard rule |
+| `src/interview_coach/app.py` | UI, settings, chat history, API call |
+| `src/interview_coach/prompts.py` | 5 system prompts + length rule |
+| `src/interview_coach/guard.py` | input checks, blocklist, guard rule |
 | `docs/` | decisions and test results |
-| `fortune.py` | zodiac, Chinese zodiac, biorhythm calculation |
+| `src/interview_coach/fortune.py` | zodiac, Chinese zodiac, biorhythm calculation |
 
 ---
 
@@ -84,7 +84,7 @@ cp .env.example .env
 
 ### 3. Start the app
 ```bash
-uv run streamlit run app.py
+uv run streamlit run src/interview_coach/app.py
 ```
 
 ### 4. Open in the browser
