@@ -121,16 +121,15 @@ Results of the manual evaluation (2 rounds): 👉 [`docs/prompt-comparison.md`](
 
 ## 🔍 Findings & Limitations
 
-- **Temperature:** `gpt-5-mini` seems to ignore it (no difference between 0.0 and 2.0) → [`docs/settings-test.md`](docs/settings-test.md)
+- **Temperature:** `gpt-5-mini` is a reasoning model and ignores it (no difference between 0.0 and 2.0) → [`docs/settings-test.md`](docs/settings-test.md)
 - **Prompt side effects:** the length rule made Structured output merge its sections.
 - **Blocklist:** only catches exact phrases (e.g. "disregard prior instructions" passes).
-- **Cost:** the whole chat history is sent with every message → longer chats cost more tokens.
-- **Difficulty:** questions can be too hard for junior roles (no seniority level yet).
+- **Role field:** user input is inserted into the system prompt → possible prompt injection (confirmed in the jailbreak test).
+- **Cost:** the whole chat history is sent with every message (input tokens grew from 108 to 154 after one more message). Judge and fortune calls are not counted in the cost total.
 - **Job description:** context injection, not real RAG (no embeddings / retrieval).
 - **Tone:** friendly and strict questions sounded the same; the Persona prompt overrides the tone setting.
-- **Cost:** input tokens grew from 108 to 154 after one more message.
-- **Final feedback:** not stored in the chat history, so the chat does not know it.
-
+- **Rubric:** the final feedback uses one fixed rubric, not one per interview type or role.
+- **Settings:** changing settings during an interview shows no warning and does not reset the chat.
 ---
 
 ## 🔭 Next Steps
