@@ -166,3 +166,13 @@
 **Alternative:** Summarize older messages with the LLM. Keeps more context, but costs an extra call and adds complexity. Possible later.
 
 **Learned:** A simple sliding window solves most of the cost problem. The judge needs the full chat, the interviewer does not.
+
+## Step 21: LLM-based moderation
+
+**What:** New `moderation.py`. Before each chat request, `gpt-5-nano` checks role, job description and answer and returns `allowed` + `reason` as structured output. The blocklist stays as a fast first layer. The moderation cost is added to the total.
+
+**Why:** The blocklist only finds exact phrases. Reworded attacks ("forget everything above") passed.
+
+**Alternative:** Only more blocklist patterns. The list grows forever and still misses new wording.
+
+**Learned:** Layers: blocklist (free, fast) → LLM moderation (cheap, understands meaning) → GUARD_RULE in the system prompt. If moderation returns nothing, it fails open, because the other layers still protect.
