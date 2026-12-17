@@ -11,7 +11,7 @@ import { getOptions } from "@/lib/api";
 import type { DevConfig, InterviewConfig, InterviewFeedback, Options } from "@/lib/api";
 import { formatCost, secondaryButtonClass } from "@/lib/ui";
 
-// start values, same as in the Streamlit app (technique is set when the options arrive)
+// start values, default values (technique is set when the options arrive)
 const DEFAULT_INTERVIEW: InterviewConfig = {
   interview_type: "Technical",
   seniority: "Junior",

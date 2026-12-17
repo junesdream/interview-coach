@@ -87,7 +87,7 @@ def options() -> OptionsResponse:
 # plain "def" (not async): FastAPI runs it in a thread, so the blocking LLM call is fine
 @app.post("/api/chat", response_model=ChatResponse)
 def chat(req: ChatRequest) -> ChatResponse:
-    # layer 1: free checks (same limits as the Streamlit app)
+    # layer 1: free checks
     check_or_400(req.message, MAX_INPUT_LEN)
     if req.role:
         check_or_400(req.role, MAX_ROLE_LEN)

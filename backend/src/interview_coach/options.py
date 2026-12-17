@@ -1,4 +1,4 @@
-# Choices shared by the Streamlit app and the API
+# Choices the API sends to the frontend (GET /api/options)
 from interview_coach.prompts import PROMPTS
 
 TECHNIQUES = list(PROMPTS.keys())

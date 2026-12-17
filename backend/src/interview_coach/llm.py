@@ -1,4 +1,4 @@
-"""The LLM calls used by both the Streamlit app and the FastAPI backend."""
+"""The LLM calls used by the FastAPI backend."""
 
 from openai import OpenAI
 

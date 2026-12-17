@@ -1,7 +1,7 @@
 [project]
 name = "interview-coach"
 version = "0.1.0"
-description = "AI interview practice app built with Streamlit and OpenRouter"
+description = "AI interview practice app built with FastAPI, Next.js and OpenRouter"
 authors = [
     { name = "junesdream", email = "norisori@gmail.com" }
 ]
@@ -12,7 +12,6 @@ dependencies = [
     "openai>=3.24.0",
     "pydantic>=2.13.5",
     "python-dotenv>=1.2.4",
-    "streamlit>=1.65.0",
     "uvicorn[standard]>=0.54.0",
 ]
 

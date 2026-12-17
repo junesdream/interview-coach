@@ -198,3 +198,14 @@
 **Alternative:** Save chats in a database or in the backend session. More work and more to secure. Not needed now.
 
 **Learned:** The state (messages, settings, total cost) lives in the frontend and is sent with every request. This keeps the backend simple and stateless. Text fields report their value on blur, otherwise the dialog would pop up after every letter.
+
+
+## Step 24: Remove Streamlit, new README
+
+**What:** `app.py` and the `streamlit` dependency are removed. Nothing had to be moved, because the API already used the shared modules (`llm.py`, `client.py`, `options.py`, `pricing.py`). The README is rewritten for the live version (FastAPI + Next.js).
+
+**Why:** Two frontends doubled the places to change and test. The Next.js app does everything Streamlit did, and the Streamlit-only code (session state, reruns) was not reusable anyway.
+
+**Alternative:** Keep Streamlit as a quick developer UI. Useful for prompt tests, but the Swagger page at `/docs` covers that now.
+
+**Learned:** Splitting logic from UI in Step 19 paid off: deleting a whole frontend was one file. The old version stays in the git history. Note: only the Streamlit app never called the LLM moderation, the API does.
