@@ -116,3 +116,13 @@
     the feedback run on every page load
   - first version: feedback was not stored, so the chat did not know it
     → fixed: feedback is saved in session_state.messages as an assistant message
+
+## Step 15: Role-Injection fix
+
+**What:** The role field is no longer inserted into the system prompt. It is sent together with the job description as a user message between `<<< >>>`. New file `chat.py` builds the system prompt and the messages.
+
+**Why:** User text in the system prompt gets the same trust as developer rules. The jailbreak test showed that instructions in the role field were followed (Role-Injection).
+
+**Alternative:** Only a dropdown with fixed roles. Safer, but less flexible. Planned for the Next.js frontend.
+
+**Learned:** The system prompt is only for developer text and values from fixed options. Everything the user types is data and belongs in the user role.

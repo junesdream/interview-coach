@@ -6,12 +6,13 @@ from zoneinfo import ZoneInfo
 
 import httpx
 import streamlit as st
+from chat import build_messages, build_system_prompt
 from dotenv import load_dotenv
 from feedback import InterviewFeedback, feedback_to_markdown
 from fortune import biorhythm, chinese_animal, zodiac_sign
-from guard import GUARD_RULE, MAX_INPUT_LEN, MAX_JD_LEN, MAX_ROLE_LEN, check_input
+from guard import MAX_INPUT_LEN, MAX_JD_LEN, MAX_ROLE_LEN, check_input
 from openai import APIError, OpenAI
-from prompts import LENGTH_RULE, LEVEL_RULE, PROMPTS, ROLE_RULE, STYLE_RULE
+from prompts import PROMPTS
 from pydantic import ValidationError
 
 load_dotenv()
@@ -108,13 +109,7 @@ with st.expander("🔮 Interview fortune (just for fun)"):
             st.error(f"Request failed: {e}")
 
 # role is inserted into the system prompt, so it needs the fallback
-system_prompt = PROMPTS[technique].format(
-    role=role or "software developer",
-    interview_type=interview_type.lower(),
-)
-system_prompt += LEVEL_RULE.format(seniority=seniority.lower())
-system_prompt += STYLE_RULE.format(style=style)
-system_prompt += ROLE_RULE + LENGTH_RULE + GUARD_RULE
+system_prompt = build_system_prompt(technique, interview_type, seniority, style)
 
 with st.sidebar.expander("System prompt used"):
     st.code(system_prompt)
@@ -197,14 +192,9 @@ if user_input:
         st.markdown(user_input)
 
     # LLM is stateless → send system prompt + job ad + whole history
-    api_messages = [{"role": "system", "content": system_prompt}]
-    if job_description:
-        # job ad is user content → user message, not system prompt
-        api_messages.append(
-            {"role": "user", "content": f"Job description:\n<<<\n{job_description}\n>>>\n"
-             "Base your questions on the requirements in this job description."},
-        )
-    api_messages += st.session_state.messages
+    api_messages = build_messages(
+        system_prompt, role, job_description, st.session_state.messages
+    )
 
     with st.chat_message("assistant"):
         try:
