@@ -156,3 +156,13 @@
 **Alternative:** Keep the flat script and test later. Cheaper now, but the move to FastAPI would be a bigger rewrite.
 
 **Learned:** Keep UI code (`st.*`) and logic apart. What has no UI can be tested with simple asserts.
+
+## Step 20: Limit chat history
+
+**What:** Only the last 12 messages (`MAX_HISTORY`) are sent to the interviewer model. The system prompt and the context (role, job description) are always sent. The judge still gets the whole chat.
+
+**Why:** Before, the whole history was sent with every request, so input tokens and cost grew with every answer.
+
+**Alternative:** Summarize older messages with the LLM. Keeps more context, but costs an extra call and adds complexity. Possible later.
+
+**Learned:** A simple sliding window solves most of the cost problem. The judge needs the full chat, the interviewer does not.

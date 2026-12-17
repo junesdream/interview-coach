@@ -31,3 +31,12 @@ def test_judge_uses_rubric_of_interview_type():
     assert RUBRICS["Technical"] in technical[0]["content"]
     assert RUBRICS["Behavioral"] not in technical[0]["content"]
     assert RUBRICS["Behavioral"] in behavioral[0]["content"]
+
+
+def test_history_is_limited():
+    from interview_coach.chat import MAX_HISTORY, build_messages
+
+    history = [{"role": "user", "content": str(i)} for i in range(MAX_HISTORY + 5)]
+    messages = build_messages("system", "Developer", "", history)
+    assert len(messages) == 2 + MAX_HISTORY
+    assert messages[-1]["content"] == str(MAX_HISTORY + 4)

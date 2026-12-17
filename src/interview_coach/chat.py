@@ -11,6 +11,9 @@ from interview_coach.prompts import (
 )
 from interview_coach.rubrics import RUBRICS
 
+# only the last messages go to the interviewer → cost stays stable
+MAX_HISTORY = 12
+
 
 def build_system_prompt(technique: str, interview_type: str, seniority: str, style: str) -> str:
     prompt = PROMPTS[technique].format(interview_type=interview_type.lower())
@@ -34,7 +37,7 @@ def build_messages(
     return [
         {"role": "system", "content": system_prompt},
         {"role": "user", "content": build_context(role, job_description)},
-        *history,
+        *history[-MAX_HISTORY:],
     ]
 
 
