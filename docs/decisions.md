@@ -135,3 +135,13 @@
 **Alternative:** Separate `cost.py` module. Not needed yet, because `get_prices` lives in `app.py`. Will be moved out with the FastAPI backend.
 
 **Learned:** One helper for all calls avoids copy-paste and makes the cost display consistent.
+
+## Step 17: Tone wins over persona
+
+**What:** The persona prompt is now a neutral "senior interviewer" (before: "strict"). `STYLE_RULE` says the chosen tone is used in every message and overrides other tone descriptions.
+
+**Why:** The strict persona overrode the tone setting, so "friendly" had almost no effect.
+
+**Alternative:** One persona prompt per tone. More prompts to maintain for the same result.
+
+**Learned:** Two instructions about the same thing conflict. One clear rule with priority works better.
