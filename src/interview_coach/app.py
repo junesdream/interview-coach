@@ -1,12 +1,10 @@
-import json
 import os
 from datetime import date, datetime
-from pathlib import Path
 from zoneinfo import ZoneInfo
 
 import httpx
 import streamlit as st
-from chat import build_messages, build_system_prompt
+from chat import build_judge_messages, build_messages, build_system_prompt
 from dotenv import load_dotenv
 from feedback import InterviewFeedback, feedback_to_markdown
 from fortune import biorhythm, chinese_animal, zodiac_sign
@@ -132,33 +130,21 @@ for msg in st.session_state.messages:
     with st.chat_message(msg["role"]):
         st.markdown(msg["content"])
 
-# final feedback: my interviewer guidelines (Easy 6) are used as the rubric
+# final feedback: LLM-as-a-judge with a rubric per interview type
 if finish:
     # first user message is the request, so we need at least 2 user messages
     user_messages = [m for m in st.session_state.messages if m["role"] == "user"]
     if len(user_messages) < 2:
         st.warning("Answer at least one question before finishing.")
     else:
-        rubric = Path("docs/interviewer-guidelines.md").read_text()
-        # keep the real roles: send the chat as JSON, not as plain text
-        transcript = json.dumps(st.session_state.messages, ensure_ascii=False, indent=2)
-        judge_prompt = (
-            "You are an experienced interviewer. The transcript is a JSON list of "
-            "messages. role 'assistant' is the interviewer, role 'user' is the "
-            "candidate. Only evaluate the candidate's answers using the rubric. "
-            "Scores go from 1 (poor) to 5 (excellent). Give 2 strengths and "
-            "2 improvements.\n\n"
-            f"Rubric:\n{rubric}"
+        judge_messages = build_judge_messages(
+            interview_type, seniority, role, job_description, st.session_state.messages
         )
         try:
             with st.spinner("Evaluating your interview..."):
                 response = client.chat.completions.create(
                     model=model,
-                    messages=[
-                        {"role": "system", "content": judge_prompt},
-                        # transcript is user content → user message with delimiters
-                        {"role": "user", "content": f"Transcript:\n<<<\n{transcript}\n>>>"},
-                    ],
+                    messages=judge_messages,
                     max_tokens=max_tokens,
                     extra_body={"reasoning": {"effort": effort}},
                     # structured output: the model must answer in this JSON schema
