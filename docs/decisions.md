@@ -187,3 +187,14 @@
 **Alternative:** Two repos (backend + frontend). Cleaner separation, but every API change needs two PRs and two versions to keep in sync. One repo is simpler for a solo project. Database for chat history: not now. The backend is stateless, the frontend sends the whole history with each request. That is simple to run and test, but the client can send any history, so it is not trusted more than the user input.
 
 **Learned:** Because the logic had no Streamlit code, the API was mostly glue. Pydantic models give validation (422) and Swagger docs at `/docs` for free.
+
+
+## Step 23: Next.js frontend
+
+**What:** New `frontend/` (Next.js, TypeScript, Tailwind) with one page and small components: settings, dev settings, chat, feedback, fortune. All backend calls are in `src/lib/api.ts`, options (models, tones, ...) come from `GET /api/options`. If the user changes a setting during a running chat, a dialog asks "Settings changed. Start a new interview?" (Yes → reset, No → keep old value).
+
+**Why:** A web UI that talks to the FastAPI backend, as planned in Step 22. The settings warning is there because a changed tone, level or model in the middle of a chat would mix two different interviews and the cost and feedback would be hard to compare.
+
+**Alternative:** Save chats in a database or in the backend session. More work and more to secure. Not needed now.
+
+**Learned:** The state (messages, settings, total cost) lives in the frontend and is sent with every request. This keeps the backend simple and stateless. Text fields report their value on blur, otherwise the dialog would pop up after every letter.
