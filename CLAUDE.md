@@ -3,7 +3,10 @@
 - Model: openai/gpt-5-mini
 - API key from .env (OPENROUTER_API_KEY), never hardcode
 - Keep code simple, commented, explainable for a junior dev
-- Run app: uv run streamlit run src/interview_coach/app.py
-- Package layout: src/interview_coach/, always use package imports (`from interview_coach.chat import ...`)
+- Monorepo: backend/ (Python project), docs/, README.md and LICENSE in the root; frontend (Next.js) comes later
+- Run Streamlit: cd backend && uv run streamlit run src/interview_coach/app.py
+- Run API: cd backend && uv run uvicorn interview_coach.api:app --reload (Swagger: http://localhost:8000/docs)
+- Package layout: backend/src/interview_coach/ (api.py, schemas.py, client.py, llm.py, options.py are shared/API code), always use package imports (`from interview_coach.chat import ...`)
 - Core logic (chat, guard, feedback, pricing, fortune) has no Streamlit, so it can be reused in FastAPI. Only app.py uses st.*
-- Tests: tests/ (pytest, no API calls). Run: uv run pytest
+- Tests: backend/tests/ (pytest, no API calls). Run: cd backend && uv run pytest
+- API is stateless: the frontend sends the whole chat history with each request

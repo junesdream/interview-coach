@@ -176,3 +176,14 @@
 **Alternative:** Only more blocklist patterns. The list grows forever and still misses new wording.
 
 **Learned:** Layers: blocklist (free, fast) → LLM moderation (cheap, understands meaning) → GUARD_RULE in the system prompt. If moderation returns nothing, it fails open, because the other layers still protect.
+
+
+## Step 22: Monorepo + FastAPI backend
+
+**What:** Python project moved to `backend/`, `docs/` and README stay in the root. New `api.py` (FastAPI) with `/health`, `/api/options`, `/api/chat`, `/api/feedback`, `/api/fortune` and `schemas.py` for request/response models. Shared code: `client.py` (OpenRouter client), `llm.py` (LLM calls used by Streamlit and API), `options.py` (lists of models, tones, ...). CORS origins come from `ALLOWED_ORIGINS`.
+
+**Why:** The Next.js frontend needs an HTTP API. Streamlit stays as a second frontend and uses the same logic.
+
+**Alternative:** Two repos (backend + frontend). Cleaner separation, but every API change needs two PRs and two versions to keep in sync. One repo is simpler for a solo project. Database for chat history: not now. The backend is stateless, the frontend sends the whole history with each request. That is simple to run and test, but the client can send any history, so it is not trusted more than the user input.
+
+**Learned:** Because the logic had no Streamlit code, the API was mostly glue. Pydantic models give validation (422) and Swagger docs at `/docs` for free.

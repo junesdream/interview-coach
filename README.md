@@ -61,11 +61,11 @@ Five system prompts with different prompting techniques can be compared, and a s
 
 | File | Responsibility |
 |---|---|
-| `src/interview_coach/app.py` | UI, settings, chat history, API call |
-| `src/interview_coach/prompts.py` | 5 system prompts + length rule |
-| `src/interview_coach/guard.py` | input checks, blocklist, guard rule |
+| `backend/src/interview_coach/app.py` | UI, settings, chat history, API call |
+| `backend/src/interview_coach/prompts.py` | 5 system prompts + length rule |
+| `backend/src/interview_coach/guard.py` | input checks, blocklist, guard rule |
 | `docs/` | decisions and test results |
-| `src/interview_coach/fortune.py` | zodiac, Chinese zodiac, biorhythm calculation |
+| `backend/src/interview_coach/fortune.py` | zodiac, Chinese zodiac, biorhythm calculation |
 
 ---
 
@@ -73,6 +73,7 @@ Five system prompts with different prompting techniques can be compared, and a s
 
 ### 1. Install dependencies
 ```bash
+cd backend
 uv sync
 ```
 
@@ -89,6 +90,13 @@ uv run streamlit run src/interview_coach/app.py
 
 ### 4. Open in the browser
 Navigate to 👉 `http://localhost:8501`
+
+### Optional: FastAPI backend
+```bash
+cd backend
+uv run uvicorn interview_coach.api:app --reload
+```
+Swagger docs: 👉 `http://localhost:8000/docs`
 
 ---
 

@@ -1,10 +1,8 @@
-import os
 from datetime import date, datetime
 from zoneinfo import ZoneInfo
 
 import streamlit as st
-from dotenv import load_dotenv
-from openai import APIError, OpenAI
+from openai import APIError
 from pydantic import ValidationError
 
 from interview_coach.chat import (
@@ -12,19 +10,27 @@ from interview_coach.chat import (
     build_messages,
     build_system_prompt,
 )
+from interview_coach.client import get_client
 from interview_coach.feedback import InterviewFeedback, feedback_to_markdown
 from interview_coach.fortune import biorhythm, chinese_animal, zodiac_sign
 from interview_coach.guard import MAX_INPUT_LEN, MAX_JD_LEN, MAX_ROLE_LEN, check_input
-from interview_coach.pricing import calc_cost, get_prices
-from interview_coach.prompts import PROMPTS
-
-load_dotenv()
-
-# OpenRouter is OpenAI-compatible, only the base_url changes
-client = OpenAI(
-    base_url="https://openrouter.ai/api/v1",
-    api_key=os.getenv("OPENROUTER_API_KEY"),
+from interview_coach.llm import (
+    build_fortune_prompt,
+    chat_completion,
+    fortune_completion,
+    judge_completion,
 )
+from interview_coach.options import (
+    EFFORTS,
+    INTERVIEW_TYPES,
+    MODELS,
+    SENIORITIES,
+    TECHNIQUES,
+    TONES,
+)
+from interview_coach.pricing import calc_cost, get_prices
+
+client = get_client()
 
 
 def track_cost(usage, model: str) -> None:
@@ -50,13 +56,11 @@ def render_dev_settings() -> dict:
     """Developer settings, kept separate from the user UI."""
     with st.sidebar.expander("Developer settings", expanded=True):
         return {
-            "technique": st.selectbox("Prompting technique", list(PROMPTS.keys())),
-            "model": st.selectbox(
-                "Model", ["openai/gpt-5-mini", "openai/gpt-5-nano", "openai/gpt-5"]
-            ),
+            "technique": st.selectbox("Prompting technique", TECHNIQUES),
+            "model": st.selectbox("Model", MODELS),
             "temperature": st.slider("Temperature", 0.0, 2.0, 1.0, 0.1),
             "max_tokens": st.slider("Max tokens", 500, 8000, 4000, 500),
-            "effort": st.selectbox("Reasoning effort", ["low", "medium", "high"], index=1),
+            "effort": st.selectbox("Reasoning effort", EFFORTS, index=1),
         }
 
 
@@ -78,10 +82,10 @@ def render_settings() -> dict:
     # three settings side by side
     col1, col2, col3 = st.columns(3)
     return {
-        "interview_type": col1.selectbox("Interview type", ["Technical", "Behavioral"]),
-        "seniority": col2.selectbox("Seniority", ["Junior", "Mid", "Senior"]),
+        "interview_type": col1.selectbox("Interview type", INTERVIEW_TYPES),
+        "seniority": col2.selectbox("Seniority", SENIORITIES),
         "style": col3.selectbox(
-            "Interviewer tone", ["friendly", "neutral", "strict"], index=1
+            "Interviewer tone", TONES, index=1
         ),
         "role": st.text_input("Role", placeholder="e.g. Python Backend Developer"),
         "job_description": st.text_area(
@@ -111,21 +115,10 @@ def render_fortune(role: str, model: str, max_tokens: int) -> None:
         st.write(f"**{sign}** · **{animal}**")
         st.bar_chart({"biorhythm": rhythm})
 
-        fortune_prompt = (
-            f"Write a short, playful interview horoscope (max 80 words) "
-            f"for a {role or 'software developer'} candidate. "
-            f"Zodiac: {sign}. Chinese zodiac: {animal}. "
-            f"Biorhythm on interview day (-100 to 100): {rhythm}. "
-            "End with one real, practical interview tip. Say it is just for fun."
-        )
+        fortune_prompt = build_fortune_prompt(role, sign, animal, rhythm)
         try:
             with st.spinner("Reading the stars..."):
-                fortune = client.chat.completions.create(
-                    model=model,
-                    messages=[{"role": "user", "content": fortune_prompt}],
-                    max_tokens=max_tokens,
-                    extra_body={"reasoning": {"effort": "low"}},  # fast and cheap
-                )
+                fortune = fortune_completion(client, model, fortune_prompt, max_tokens)
             st.markdown(fortune.choices[0].message.content)
             track_cost(fortune.usage, model)
         except APIError as e:
@@ -153,20 +146,8 @@ def handle_finish(cfg: dict, dev: dict) -> None:
     )
     try:
         with st.spinner("Evaluating your interview..."):
-            response = client.chat.completions.create(
-                model=dev["model"],
-                messages=judge_messages,
-                max_tokens=dev["max_tokens"],
-                extra_body={"reasoning": {"effort": dev["effort"]}},
-                # structured output: the model must answer in this JSON schema
-                response_format={
-                    "type": "json_schema",
-                    "json_schema": {
-                        "name": "interview_feedback",
-                        "strict": True,
-                        "schema": InterviewFeedback.model_json_schema(),
-                    },
-                },
+            response = judge_completion(
+                client, dev["model"], judge_messages, dev["max_tokens"], dev["effort"]
             )
         track_cost(response.usage, dev["model"])
         # validate the JSON with Pydantic (like @Valid on a DTO in Spring)
@@ -211,13 +192,9 @@ def handle_chat(user_input: str, cfg: dict, dev: dict, system_prompt: str) -> No
     with st.chat_message("assistant"):
         try:
             with st.spinner("Thinking..."):
-                response = client.chat.completions.create(
-                    model=dev["model"],
-                    messages=api_messages,
-                    temperature=dev["temperature"],
-                    max_tokens=dev["max_tokens"],
-                    # OpenRouter-specific parameter, not part of the openai client
-                    extra_body={"reasoning": {"effort": dev["effort"]}},
+                response = chat_completion(
+                    client, dev["model"], api_messages,
+                    dev["temperature"], dev["max_tokens"], dev["effort"],
                 )
             answer = response.choices[0].message.content
             if not answer:  # reasoning can use all tokens → empty answer
