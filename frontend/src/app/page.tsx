@@ -137,7 +137,6 @@ export default function Home() {
               messages={messages}
               onMessages={setMessages}
               onCost={addCost}
-              totalCost={totalCost}
             />
             <Feedback
               key={`feedback-${session}`}

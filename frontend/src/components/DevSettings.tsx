@@ -41,7 +41,7 @@ export default function DevSettings({ options, config, resetKey, onChange }: Pro
           max={2}
           step={0.1}
           value={config.temperature}
-          key={resetKey}
+          key={`temp-${resetKey}`}
           onCommit={(v) =>
             onChange({ temperature: toNumber(v, 0, 2, config.temperature) })
           }
@@ -53,7 +53,7 @@ export default function DevSettings({ options, config, resetKey, onChange }: Pro
           max={8000}
           step={500}
           value={config.max_tokens}
-          key={resetKey}
+          key={`tokens-${resetKey}`}
           onCommit={(v) =>
             onChange({ max_tokens: Math.round(toNumber(v, 500, 8000, config.max_tokens)) })
           }

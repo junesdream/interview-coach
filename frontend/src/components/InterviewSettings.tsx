@@ -49,7 +49,7 @@ export default function InterviewSettings({ options, config, resetKey, onChange 
       <CommitInput
         label="Role"
         value={config.role}
-        key={resetKey}
+        key={`role-${resetKey}`}
         list="common-roles"
         placeholder="e.g. Python Backend Developer"
         onCommit={(v) => onChange({ role: v })}
@@ -63,7 +63,7 @@ export default function InterviewSettings({ options, config, resetKey, onChange 
       <CommitInput
         label="Job description (optional)"
         value={config.job_description}
-        key={resetKey}
+        key={`jd-${resetKey}`}
         multiline
         placeholder="Paste the job ad here"
         onCommit={(v) => onChange({ job_description: v })}
