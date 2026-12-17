@@ -1,20 +1,75 @@
 @import "tailwindcss";
 
+/* dark mode is switched by a "dark" class on <html> (set by next-themes) */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Light theme: warm off-white, petrol accent */
 :root {
-  --background: #0a0a0a;
-  --foreground: #ededed;
+  --background: #f6f3ee;
+  --surface: #fbfaf7;
+  --surface-alt: #efebe4;
+  --border: #ddd7cc;
+  --foreground: #2b2f33;
+  --muted: #6b7178;
+  --accent: #0f6b7a;
+  --accent-hover: #0b5865;
+  --accent-fg: #ffffff;
+  --danger-bg: #fbeaea;
+  --danger-border: #e5b4b4;
+  --danger-text: #9b2c2c;
+  --success: #2f7d4f;
+  --warning: #a8630f;
 }
 
+/* Dark theme: deep navy, same petrol hue as accent */
+.dark {
+  --background: #0f1a2b;
+  --surface: #16243a;
+  --surface-alt: #1d2d47;
+  --border: #2a3b57;
+  --foreground: #e6ebf2;
+  --muted: #93a1b5;
+  --accent: #26879b;
+  --accent-hover: #2f9bb0;
+  --accent-fg: #ffffff;
+  --danger-bg: #3a1d24;
+  --danger-border: #7a3340;
+  --danger-text: #f0a8b0;
+  --success: #5fc08a;
+  --warning: #e0a95a;
+}
+
+/* makes the variables usable as Tailwind colors: bg-surface, text-muted, ... */
 @theme inline {
   --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-alt: var(--surface-alt);
+  --color-border: var(--border);
   --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-fg: var(--accent-fg);
+  --color-danger-bg: var(--danger-bg);
+  --color-danger-border: var(--danger-border);
+  --color-danger-text: var(--danger-text);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
 body {
-  color-scheme: dark; /* dark date picker and dropdowns */
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans), Arial, Helvetica, sans-serif;
+  font-size: 1rem; /* 16px */
+}
+
+/* dark date picker and dropdowns in dark mode */
+html {
+  color-scheme: light;
+}
+html.dark {
+  color-scheme: dark;
 }

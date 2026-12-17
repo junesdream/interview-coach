@@ -20,8 +20,8 @@ function toNumber(text: string, min: number, max: number, fallback: number): num
 export default function DevSettings({ options, config, resetKey, onChange }: Props) {
   return (
     <details className={cardClass}>
-      <summary className="cursor-pointer font-semibold">Developer settings</summary>
-      <div className="mt-3 space-y-3">
+      <summary className="cursor-pointer text-lg font-semibold">Developer settings</summary>
+      <div className="mt-4 space-y-4">
         <SelectField
           label="Prompting technique"
           value={config.technique}

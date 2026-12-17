@@ -1,4 +1,4 @@
-import { inputClass } from "@/lib/ui";
+import { inputClass, labelClass } from "@/lib/ui";
 
 type Props = {
   label: string;
@@ -9,7 +9,7 @@ type Props = {
 
 export default function SelectField({ label, value, options, onChange }: Props) {
   return (
-    <label className="block text-sm text-zinc-300">
+    <label className={labelClass}>
       {label}
       <select
         className={`${inputClass} mt-1`}

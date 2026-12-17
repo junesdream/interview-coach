@@ -5,11 +5,13 @@ import Chat from "@/components/Chat";
 import type { UiMessage } from "@/components/Chat";
 import DevSettings from "@/components/DevSettings";
 import Feedback from "@/components/Feedback";
+import Footer from "@/components/Footer";
 import Fortune from "@/components/Fortune";
+import Header from "@/components/Header";
 import InterviewSettings from "@/components/InterviewSettings";
 import { getOptions } from "@/lib/api";
 import type { DevConfig, InterviewConfig, InterviewFeedback, Options } from "@/lib/api";
-import { formatCost, secondaryButtonClass } from "@/lib/ui";
+import { errorClass } from "@/lib/ui";
 
 // start values, default values (technique is set when the options arrive)
 const DEFAULT_INTERVIEW: InterviewConfig = {
@@ -88,68 +90,58 @@ export default function Home() {
   const addCost = (usd: number) => setTotalCost((c) => c + usd);
 
   return (
-    <main className="mx-auto max-w-6xl p-4 sm:p-6">
-      <header className="mb-6 flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold">🎯 Interview Coach</h1>
-        <div className="flex items-center gap-3">
-          <span className="text-sm text-zinc-400">Total: {formatCost(totalCost)}</span>
-          <button className={secondaryButtonClass} onClick={newInterview}>
-            New interview
-          </button>
-        </div>
-      </header>
+    <>
+      <Header totalCost={totalCost} onNewInterview={newInterview} />
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 sm:px-6">
+        {loadError && <p className={errorClass}>{loadError}</p>}
+        {!options && !loadError && <p className="text-muted">Loading...</p>}
 
-      {loadError && (
-        <p className="rounded-md border border-red-800 bg-red-950 px-3 py-2 text-sm text-red-300">
-          {loadError}
-        </p>
-      )}
-      {!options && !loadError && <p className="text-zinc-500">Loading...</p>}
+        {options && (
+          <div className="grid gap-6 lg:grid-cols-[360px_1fr]">
+            <div className="space-y-5">
+              <InterviewSettings
+                options={options}
+                config={interview}
+                resetKey={resetKey}
+                onChange={changeInterview}
+              />
+              <DevSettings
+                options={options}
+                config={dev}
+                resetKey={resetKey}
+                onChange={changeDev}
+              />
+              <Fortune
+                role={interview.role}
+                model={dev.model}
+                maxTokens={dev.max_tokens}
+                onCost={addCost}
+              />
+            </div>
 
-      {options && (
-        <div className="grid gap-6 lg:grid-cols-[340px_1fr]">
-          <div className="space-y-4">
-            <InterviewSettings
-              options={options}
-              config={interview}
-              resetKey={resetKey}
-              onChange={changeInterview}
-            />
-            <DevSettings
-              options={options}
-              config={dev}
-              resetKey={resetKey}
-              onChange={changeDev}
-            />
-            <Fortune
-              role={interview.role}
-              model={dev.model}
-              maxTokens={dev.max_tokens}
-              onCost={addCost}
-            />
+            <div className="space-y-5">
+              <Chat
+                key={`chat-${session}`}
+                interview={interview}
+                dev={dev}
+                messages={messages}
+                onMessages={setMessages}
+                onCost={addCost}
+              />
+              <Feedback
+                key={`feedback-${session}`}
+                interview={interview}
+                dev={dev}
+                messages={messages}
+                feedback={feedback}
+                onFeedback={setFeedback}
+                onCost={addCost}
+              />
+            </div>
           </div>
-
-          <div className="space-y-4">
-            <Chat
-              key={`chat-${session}`}
-              interview={interview}
-              dev={dev}
-              messages={messages}
-              onMessages={setMessages}
-              onCost={addCost}
-            />
-            <Feedback
-              key={`feedback-${session}`}
-              interview={interview}
-              dev={dev}
-              messages={messages}
-              feedback={feedback}
-              onFeedback={setFeedback}
-              onCost={addCost}
-            />
-          </div>
-        </div>
-      )}
-    </main>
+        )}
+      </main>
+      <Footer />
+    </>
   );
 }

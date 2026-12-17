@@ -209,3 +209,14 @@
 **Alternative:** Keep Streamlit as a quick developer UI. Useful for prompt tests, but the Swagger page at `/docs` covers that now.
 
 **Learned:** Splitting logic from UI in Step 19 paid off: deleting a whole frontend was one file. The old version stays in the git history. Note: only the Streamlit app never called the LLM moderation, the API does.
+
+
+## Step 25: Frontend redesign with light/dark mode
+
+**What:** New calm look with a light theme (warm off-white, dark gray text) and a dark theme (deep navy), one petrol accent for both. Colors are CSS variables in `globals.css`, used through the shared classes in `ui.ts`. Theme switching with `next-themes` and a sun/moon toggle. Base text is now 16px, cards are rounder with more padding. New components `Header`, `Footer`, `ThemeToggle`. The empty chat shows a short intro and three example starters that fill the input (they do not send). Messages are labeled "Interviewer" and "You".
+
+**Why:** A calm look fits an interview app, where people are nervous already. Deep navy and off-white are easier on the eyes than pure black and white. The user chooses with the toggle, the default follows the system setting.
+
+**Alternative:** One dark theme only, simpler CSS. Or own theme code (class on `<html>` + `localStorage`). That needs a small script to avoid a flash of the wrong theme, `next-themes` already handles this.
+
+**Learned:** If all colors come from variables, a new theme is only a second block of values and no component has to change. Components use names like `bg-surface` and `text-muted` instead of fixed colors like `zinc-800`.

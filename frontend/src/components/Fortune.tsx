@@ -3,7 +3,14 @@
 import { useState } from "react";
 import { getFortune } from "@/lib/api";
 import type { FortuneResponse } from "@/lib/api";
-import { buttonClass, cardClass, formatCost, inputClass } from "@/lib/ui";
+import {
+  buttonClass,
+  cardClass,
+  errorClass,
+  formatCost,
+  inputClass,
+  labelClass,
+} from "@/lib/ui";
 
 type Props = {
   role: string;
@@ -42,11 +49,11 @@ export default function Fortune({ role, model, maxTokens, onCost }: Props) {
 
   return (
     <details className={cardClass}>
-      <summary className="cursor-pointer font-semibold">
+      <summary className="cursor-pointer text-lg font-semibold">
         🔮 Interview fortune (just for fun)
       </summary>
-      <div className="mt-3 space-y-3 text-sm">
-        <label className="block text-zinc-300">
+      <div className="mt-4 space-y-4 text-base">
+        <label className={labelClass}>
           Your birthday
           <input
             type="date"
@@ -55,7 +62,7 @@ export default function Fortune({ role, model, maxTokens, onCost }: Props) {
             onChange={(e) => setBirthday(e.target.value)}
           />
         </label>
-        <label className="block text-zinc-300">
+        <label className={labelClass}>
           Interview date
           <input
             type="date"
@@ -69,9 +76,7 @@ export default function Fortune({ role, model, maxTokens, onCost }: Props) {
         </button>
 
         {error && (
-          <p className="rounded-md border border-red-800 bg-red-950 px-3 py-2 text-red-300">
-            {error}
-          </p>
+          <p className={errorClass}>{error}</p>
         )}
 
         {result && (
@@ -79,14 +84,14 @@ export default function Fortune({ role, model, maxTokens, onCost }: Props) {
             <p>
               <strong>{result.zodiac}</strong> · <strong>{result.animal}</strong>
             </p>
-            <p className="text-zinc-400">
+            <p className="text-muted">
               Biorhythm:{" "}
               {Object.entries(result.biorhythm)
                 .map(([name, value]) => `${name} ${value}`)
                 .join(" · ")}
             </p>
             <p className="whitespace-pre-wrap">{result.text}</p>
-            <p className="text-xs text-zinc-500">
+            <p className="text-xs text-muted">
               {result.tokens_in} in / {result.tokens_out} out · {formatCost(result.cost_usd)}
             </p>
           </div>

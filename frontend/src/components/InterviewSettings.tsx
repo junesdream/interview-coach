@@ -24,8 +24,8 @@ type Props = {
 
 export default function InterviewSettings({ options, config, resetKey, onChange }: Props) {
   return (
-    <section className={`${cardClass} space-y-3`}>
-      <h2 className="font-semibold">Interview</h2>
+    <section className={`${cardClass} space-y-4`}>
+      <h2 className="text-xl font-semibold">Interview</h2>
       <SelectField
         label="Interview type"
         value={config.interview_type}
