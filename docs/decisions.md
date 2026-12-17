@@ -126,3 +126,12 @@
 **Alternative:** Only a dropdown with fixed roles. Safer, but less flexible. Planned for the Next.js frontend.
 
 **Learned:** The system prompt is only for developer text and values from fixed options. Everything the user types is data and belongs in the user role.
+## Step 16: Cost tracking for all calls
+
+**What:** New helper `track_cost()` in `app.py`. Chat, judge and fortune all add their cost to the total. Fortune now uses `max_tokens`.
+
+**Why:** Before, only chat answers were counted. Judge and fortune also cost money, so the total was too low. Fortune had no token limit.
+
+**Alternative:** Separate `cost.py` module. Not needed yet, because `get_prices` lives in `app.py`. Will be moved out with the FastAPI backend.
+
+**Learned:** One helper for all calls avoids copy-paste and makes the cost display consistent.

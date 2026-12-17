@@ -49,6 +49,17 @@ with st.sidebar.expander("Developer settings", expanded=True):
 # Chat memory that survives Streamlit reruns
 if "messages" not in st.session_state:
     st.session_state.messages = []
+def track_cost(usage, model: str) -> None:
+    # output tokens include reasoning tokens
+    price_in, price_out = get_prices(model)
+    cost = usage.prompt_tokens * price_in + usage.completion_tokens * price_out
+    st.session_state.total_cost += cost
+    st.caption(
+        f"Tokens: {usage.prompt_tokens} in / {usage.completion_tokens} out · "
+        f"Cost: {cost:.5f} USD · Total: {st.session_state.total_cost:.5f} USD"
+    )
+
+
 if "total_cost" not in st.session_state:
     st.session_state.total_cost = 0.0
 
@@ -102,9 +113,11 @@ with st.expander("🔮 Interview fortune (just for fun)"):
                 fortune = client.chat.completions.create(
                     model=model,
                     messages=[{"role": "user", "content": fortune_prompt}],
+                    max_tokens=max_tokens,
                     extra_body={"reasoning": {"effort": "low"}},  # fast and cheap
                 )
             st.markdown(fortune.choices[0].message.content)
+            track_cost(fortune.usage, model)
         except APIError as e:
             st.error(f"Request failed: {e}")
 
@@ -158,6 +171,7 @@ if finish:
                         },
                     },
                 )
+            track_cost(response.usage, model)
             # validate the JSON with Pydantic (like @Valid on a DTO in Spring)
             feedback = InterviewFeedback.model_validate_json(
                 response.choices[0].message.content or ""
@@ -215,15 +229,7 @@ if user_input:
 
             st.markdown(answer)
 
-            # cost of this request (output tokens include reasoning tokens)
-            usage = response.usage
-            price_in, price_out = get_prices(model)
-            cost = usage.prompt_tokens * price_in + usage.completion_tokens * price_out
-            st.session_state.total_cost += cost
-            st.caption(
-                f"Tokens: {usage.prompt_tokens} in / {usage.completion_tokens} out · "
-                f"Cost: {cost:.5f} USD · Total: {st.session_state.total_cost:.5f} USD"
-            )
+            track_cost(response.usage, model)
 
             # store the answer so the next call knows it
             st.session_state.messages.append({"role": "assistant", "content": answer})
