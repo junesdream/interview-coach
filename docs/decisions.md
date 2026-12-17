@@ -220,3 +220,14 @@
 **Alternative:** One dark theme only, simpler CSS. Or own theme code (class on `<html>` + `localStorage`). That needs a small script to avoid a flash of the wrong theme, `next-themes` already handles this.
 
 **Learned:** If all colors come from variables, a new theme is only a second block of values and no component has to change. Components use names like `bg-surface` and `text-muted` instead of fixed colors like `zinc-800`.
+
+
+## Step 26: Final design (dark, neon accent, sidebar, Korean seal logo)
+
+**What:** New final design. Dark is the default theme (navy surfaces, silver borders, one neon cyan accent, mint user bubbles), light mode stays available with the toggle. Settings moved into a fixed left sidebar (on small screens: a shadcn/ui Sheet behind a hamburger button). New top bar with interview type, role and seniority chips and the cost. New `Logo` (a red Korean-style official seal with "면접" = "interview"), `icon.svg` as favicon, new footer, and simple placeholder pages `/impressum` and `/privacy`. Colors are CSS variables in `globals.css`, the shared classes are in `ui.ts`. The old `Header` component is removed.
+
+**Why:** A sidebar like in ChatGPT or Linear keeps the settings visible while chatting. On a dark background, thin silver borders separate cards and inputs better than shadows alone. One neon accent color is used only for actions, so the eye finds them fast. The seal logo gives the project a personal look for Rainbow Dev.
+
+**Alternative:** A header layout (settings above the chat), a light-first design, or the full shadcn/ui library for all components. The header layout hides settings or pushes the chat down, light-first does not match the design, and full shadcn/ui would add many files and dependencies for a few simple components.
+
+**Learned:** shadcn/ui is copied into the project (`components/ui/sheet.tsx`), so it can be edited to use our own color tokens. The sidebar is used twice (fixed on desktop, in the Sheet on mobile), so ids must be unique (`useId`) and the sheet stays mounted to keep typed values.

@@ -1,4 +1,6 @@
+import { useId } from "react";
 import CommitInput from "@/components/CommitInput";
+import SegmentedField from "@/components/SegmentedField";
 import SelectField from "@/components/SelectField";
 import type { InterviewConfig, Options } from "@/lib/api";
 import { cardClass } from "@/lib/ui";
@@ -23,16 +25,18 @@ type Props = {
 };
 
 export default function InterviewSettings({ options, config, resetKey, onChange }: Props) {
+  // the sidebar can exist twice (desktop + mobile sheet), so the id must be unique
+  const listId = useId();
   return (
     <section className={`${cardClass} space-y-4`}>
-      <h2 className="text-xl font-semibold">Interview</h2>
+      <h2 className="heading-glow font-heading text-lg font-bold">Interview setup</h2>
       <SelectField
         label="Interview type"
         value={config.interview_type}
         options={options.interview_types}
         onChange={(v) => onChange({ interview_type: v })}
       />
-      <SelectField
+      <SegmentedField
         label="Seniority"
         value={config.seniority}
         options={options.seniorities}
@@ -50,11 +54,11 @@ export default function InterviewSettings({ options, config, resetKey, onChange 
         label="Role"
         value={config.role}
         key={`role-${resetKey}`}
-        list="common-roles"
-        placeholder="e.g. Python Backend Developer"
+        list={listId}
+        placeholder="Python Backend Developer"
         onCommit={(v) => onChange({ role: v })}
       />
-      <datalist id="common-roles">
+      <datalist id={listId}>
         {COMMON_ROLES.map((r) => (
           <option key={r} value={r} />
         ))}

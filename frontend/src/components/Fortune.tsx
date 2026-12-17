@@ -1,16 +1,11 @@
 "use client";
 
 import { useState } from "react";
+import { Sparkles } from "lucide-react";
+import CollapsibleRow from "@/components/CollapsibleRow";
 import { getFortune } from "@/lib/api";
 import type { FortuneResponse } from "@/lib/api";
-import {
-  buttonClass,
-  cardClass,
-  errorClass,
-  formatCost,
-  inputClass,
-  labelClass,
-} from "@/lib/ui";
+import { buttonClass, errorClass, formatCost, inputClass, labelClass } from "@/lib/ui";
 
 type Props = {
   role: string;
@@ -48,55 +43,55 @@ export default function Fortune({ role, model, maxTokens, onCost }: Props) {
   }
 
   return (
-    <details className={cardClass}>
-      <summary className="cursor-pointer text-lg font-semibold">
-        🔮 Interview fortune (just for fun)
-      </summary>
-      <div className="mt-4 space-y-4 text-base">
-        <label className={labelClass}>
-          Your birthday
-          <input
-            type="date"
-            className={`${inputClass} mt-1`}
-            value={birthday}
-            onChange={(e) => setBirthday(e.target.value)}
-          />
-        </label>
-        <label className={labelClass}>
-          Interview date
-          <input
-            type="date"
-            className={`${inputClass} mt-1`}
-            value={interviewDay}
-            onChange={(e) => setInterviewDay(e.target.value)}
-          />
-        </label>
-        <button className={buttonClass} onClick={read} disabled={loading || !birthday || !interviewDay}>
-          {loading ? "Reading the stars..." : "Read my fortune"}
-        </button>
+    <CollapsibleRow
+      icon={<Sparkles className="size-5" />}
+      title="Interview fortune (just for fun)"
+    >
+      <label className={labelClass}>
+        Your birthday
+        <input
+          type="date"
+          className={`${inputClass} mt-1`}
+          value={birthday}
+          onChange={(e) => setBirthday(e.target.value)}
+        />
+      </label>
+      <label className={labelClass}>
+        Interview date
+        <input
+          type="date"
+          className={`${inputClass} mt-1`}
+          value={interviewDay}
+          onChange={(e) => setInterviewDay(e.target.value)}
+        />
+      </label>
+      <button
+        className={buttonClass}
+        onClick={read}
+        disabled={loading || !birthday || !interviewDay}
+      >
+        {loading ? "Reading the stars..." : "Read my fortune"}
+      </button>
 
-        {error && (
-          <p className={errorClass}>{error}</p>
-        )}
+      {error && <p className={errorClass}>{error}</p>}
 
-        {result && (
-          <div className="space-y-2">
-            <p>
-              <strong>{result.zodiac}</strong> · <strong>{result.animal}</strong>
-            </p>
-            <p className="text-muted">
-              Biorhythm:{" "}
-              {Object.entries(result.biorhythm)
-                .map(([name, value]) => `${name} ${value}`)
-                .join(" · ")}
-            </p>
-            <p className="whitespace-pre-wrap">{result.text}</p>
-            <p className="text-xs text-muted">
-              {result.tokens_in} in / {result.tokens_out} out · {formatCost(result.cost_usd)}
-            </p>
-          </div>
-        )}
-      </div>
-    </details>
+      {result && (
+        <div className="space-y-2">
+          <p>
+            <strong>{result.zodiac}</strong> · <strong>{result.animal}</strong>
+          </p>
+          <p className="text-muted">
+            Biorhythm:{" "}
+            {Object.entries(result.biorhythm)
+              .map(([name, value]) => `${name} ${value}`)
+              .join(" · ")}
+          </p>
+          <p className="whitespace-pre-wrap">{result.text}</p>
+          <p className="text-xs text-muted">
+            {result.tokens_in} in / {result.tokens_out} out · {formatCost(result.cost_usd)}
+          </p>
+        </div>
+      )}
+    </CollapsibleRow>
   );
 }

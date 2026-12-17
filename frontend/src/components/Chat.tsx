@@ -3,16 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import { sendChat, toSettings } from "@/lib/api";
 import type { DevConfig, InterviewConfig, Usage } from "@/lib/api";
-import {
-  buttonClass,
-  cardClass,
-  errorClass,
-  formatCost,
-  inputClass,
-  secondaryButtonClass,
-} from "@/lib/ui";
+import { buttonClass, errorClass, formatCost, starterClass } from "@/lib/ui";
 
-// a message in the UI: the backend only needs role + content, usage is for display
 // example first messages for the empty chat
 const STARTERS = [
   "Hi, I'm ready to start.",
@@ -20,6 +12,7 @@ const STARTERS = [
   "Please start with an easy question.",
 ];
 
+// a message in the UI: the backend only needs role + content, usage is for display
 export type UiMessage = {
   role: "user" | "assistant";
   content: string;
@@ -43,7 +36,8 @@ export default function Chat({ interview, dev, messages, onMessages, onCost }: P
 
   // keep the newest message visible
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: "smooth" });
+    if (messages.length === 0) return;
+    bottomRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }, [messages, loading]);
 
   // a starter only fills the input, the user decides when to send
@@ -97,11 +91,13 @@ export default function Chat({ interview, dev, messages, onMessages, onCost }: P
   }
 
   return (
-    <section className={`${cardClass} flex flex-col gap-4`}>
-      <div className="flex h-[55vh] flex-col gap-4 overflow-y-auto pr-1">
+    <section className="flex flex-col gap-4">
+      <div className="flex h-[min(60vh,640px)] min-h-80 flex-col gap-5 overflow-y-auto pr-1">
         {messages.length === 0 && (
-          <div className="my-auto space-y-4 text-center">
-            <h2 className="text-xl font-semibold">Ready when you are</h2>
+          <div className="my-auto space-y-5 text-center">
+            <h2 className="heading-glow font-heading text-2xl font-bold">
+              Ready when you are
+            </h2>
             <p className="mx-auto max-w-md text-muted">
               Pick a role, paste a job ad (optional) and start the conversation. The interviewer
               asks the questions, you answer.
@@ -111,7 +107,7 @@ export default function Chat({ interview, dev, messages, onMessages, onCost }: P
                 <button
                   key={s}
                   type="button"
-                  className={secondaryButtonClass}
+                  className={starterClass}
                   onClick={() => fillInput(s)}
                 >
                   {s}
@@ -120,35 +116,45 @@ export default function Chat({ interview, dev, messages, onMessages, onCost }: P
             </div>
           </div>
         )}
-        {messages.map((m, i) => (
-          <div key={i} className={m.role === "user" ? "self-end" : "self-start"}>
-            <p className="mb-1 text-sm font-medium text-muted">
-              {m.role === "user" ? "You" : "Interviewer"}
-            </p>
-            <div
-              className={`max-w-prose whitespace-pre-wrap rounded-xl px-4 py-3 text-base ${
-                m.role === "user"
-                  ? "bg-accent text-accent-fg"
-                  : "border border-border bg-surface-alt text-foreground"
-              }`}
-            >
-              {m.content}
+
+        {messages.map((m, i) =>
+          m.role === "assistant" ? (
+            <div key={i} className="flex max-w-[85%] items-start gap-3 self-start">
+              <span className="flex size-9 shrink-0 items-center justify-center rounded-full border border-accent font-heading text-sm font-bold text-accent shadow-glow">
+                AI
+              </span>
+              <div className="min-w-0">
+                <p className="mb-1 text-sm font-medium text-accent">Interviewer</p>
+                <div className="whitespace-pre-wrap rounded-[4px_14px_14px_14px] border border-line bg-card px-4 py-3 text-base shadow-card">
+                  {m.content}
+                </div>
+                {m.usage && (
+                  <p className="mt-1 text-xs text-placeholder">
+                    {m.usage.tokens_in} in / {m.usage.tokens_out} out ·{" "}
+                    {formatCost(m.usage.cost_usd)}
+                  </p>
+                )}
+              </div>
             </div>
-            {m.usage && (
-              <p className="mt-1 text-xs text-muted">
-                {m.usage.tokens_in} in / {m.usage.tokens_out} out · {formatCost(m.usage.cost_usd)}
-              </p>
-            )}
-          </div>
-        ))}
+          ) : (
+            <div key={i} className="max-w-[85%] self-end">
+              <p className="mb-1 text-right text-sm font-medium text-muted">You</p>
+              <div className="whitespace-pre-wrap rounded-[14px_4px_14px_14px] bg-mint px-4 py-3 text-base text-mint-fg">
+                {m.content}
+              </div>
+            </div>
+          ),
+        )}
+
         {loading && <p className="text-muted">Interviewer is thinking...</p>}
         <div ref={bottomRef} />
       </div>
 
       {error && <p className={errorClass}>{error}</p>}
 
+      {/* one container for input and button: the input itself has no border */}
       <form
-        className="flex gap-2"
+        className="flex items-center gap-2 rounded-[14px] border border-line bg-card p-2 shadow-card focus-within:border-accent"
         onSubmit={(e) => {
           e.preventDefault();
           send();
@@ -156,12 +162,16 @@ export default function Chat({ interview, dev, messages, onMessages, onCost }: P
       >
         <input
           ref={inputRef}
-          className={inputClass}
+          className="min-h-11 min-w-0 flex-1 bg-transparent px-3 text-base text-foreground placeholder:text-placeholder focus:outline-none"
           value={input}
           onChange={(e) => setInput(e.target.value)}
           placeholder="Ask a question or answer the interviewer"
         />
-        <button className={buttonClass} disabled={loading || !input.trim()}>
+        <button
+          className={buttonClass}
+          disabled={loading || !input.trim()}
+          title={input.trim() ? undefined : "Type a message first"}
+        >
           Send
         </button>
       </form>

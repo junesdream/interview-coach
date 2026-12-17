@@ -4,7 +4,7 @@ import { useState } from "react";
 import { getFeedback, toSettings } from "@/lib/api";
 import type { DevConfig, InterviewConfig, InterviewFeedback } from "@/lib/api";
 import type { UiMessage } from "@/components/Chat";
-import { buttonClass, cardClass, errorClass } from "@/lib/ui";
+import { cardClass, errorClass, finishButtonClass } from "@/lib/ui";
 
 type Props = {
   interview: InterviewConfig;
@@ -46,16 +46,23 @@ export default function Feedback({
   }
 
   return (
-    <section className={`${cardClass} space-y-4`}>
-      <button className={buttonClass} onClick={finish} disabled={loading || messages.length === 0}>
-        {loading ? "Evaluating..." : "Finish interview"}
-      </button>
+    <section className="space-y-4">
+      <div className="flex justify-end">
+        <button
+          className={finishButtonClass}
+          onClick={finish}
+          disabled={loading || messages.length === 0}
+          title={messages.length === 0 ? "Answer at least one question first" : undefined}
+        >
+          {loading ? "Evaluating..." : "Finish and get feedback"}
+        </button>
+      </div>
 
       {error && <p className={errorClass}>{error}</p>}
 
       {feedback && (
-        <div className="space-y-5 text-base">
-          <h2 className="text-xl font-semibold">📋 Final feedback</h2>
+        <div className={`${cardClass} space-y-5 text-base`}>
+          <h2 className="font-heading text-xl font-bold">📋 Final feedback</h2>
 
           <div className="overflow-x-auto">
             <table className="w-full text-left">
@@ -68,7 +75,7 @@ export default function Feedback({
               </thead>
               <tbody>
                 {feedback.answers.map((a, i) => (
-                  <tr key={i} className="border-t border-border align-top">
+                  <tr key={i} className="border-t border-line-divider align-top">
                     <td className="py-2 pr-3">{a.question}</td>
                     <td className="py-2 pr-3 whitespace-nowrap">{a.score}/5</td>
                     <td className="py-2">{a.reason}</td>

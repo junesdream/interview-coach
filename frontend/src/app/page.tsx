@@ -3,12 +3,11 @@
 import { useEffect, useState } from "react";
 import Chat from "@/components/Chat";
 import type { UiMessage } from "@/components/Chat";
-import DevSettings from "@/components/DevSettings";
 import Feedback from "@/components/Feedback";
 import Footer from "@/components/Footer";
-import Fortune from "@/components/Fortune";
-import Header from "@/components/Header";
-import InterviewSettings from "@/components/InterviewSettings";
+import MobileMenu from "@/components/MobileMenu";
+import Sidebar from "@/components/Sidebar";
+import TopBar from "@/components/TopBar";
 import { getOptions } from "@/lib/api";
 import type { DevConfig, InterviewConfig, InterviewFeedback, Options } from "@/lib/api";
 import { errorClass } from "@/lib/ui";
@@ -89,59 +88,56 @@ export default function Home() {
 
   const addCost = (usd: number) => setTotalCost((c) => c + usd);
 
+  const sidebar = (
+    <Sidebar
+      options={options}
+      interview={interview}
+      dev={dev}
+      resetKey={resetKey}
+      onChangeInterview={changeInterview}
+      onChangeDev={changeDev}
+      onNewInterview={newInterview}
+      onCost={addCost}
+    />
+  );
+
   return (
-    <>
-      <Header totalCost={totalCost} onNewInterview={newInterview} />
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 sm:px-6">
-        {loadError && <p className={errorClass}>{loadError}</p>}
-        {!options && !loadError && <p className="text-muted">Loading...</p>}
+    <div className="min-h-screen">
+      {/* large screens: fixed sidebar */}
+      <aside className="fixed inset-y-0 left-0 z-20 hidden w-80 textured overflow-y-auto border-r border-line bg-sidebar lg:block">
+        {sidebar}
+      </aside>
 
-        {options && (
-          <div className="grid gap-6 lg:grid-cols-[360px_1fr]">
-            <div className="space-y-5">
-              <InterviewSettings
-                options={options}
-                config={interview}
-                resetKey={resetKey}
-                onChange={changeInterview}
-              />
-              <DevSettings
-                options={options}
-                config={dev}
-                resetKey={resetKey}
-                onChange={changeDev}
-              />
-              <Fortune
-                role={interview.role}
-                model={dev.model}
-                maxTokens={dev.max_tokens}
-                onCost={addCost}
-              />
-            </div>
+      <div className="flex min-h-screen flex-col lg:pl-80">
+        <TopBar
+          interview={interview}
+          totalCost={totalCost}
+          mobileMenu={<MobileMenu>{sidebar}</MobileMenu>}
+        />
 
-            <div className="space-y-5">
-              <Chat
-                key={`chat-${session}`}
-                interview={interview}
-                dev={dev}
-                messages={messages}
-                onMessages={setMessages}
-                onCost={addCost}
-              />
-              <Feedback
-                key={`feedback-${session}`}
-                interview={interview}
-                dev={dev}
-                messages={messages}
-                feedback={feedback}
-                onFeedback={setFeedback}
-                onCost={addCost}
-              />
-            </div>
-          </div>
-        )}
-      </main>
-      <Footer />
-    </>
+        <main className="mx-auto w-full max-w-[860px] flex-1 space-y-4 px-4 py-6 sm:px-8">
+          {loadError && <p className={errorClass}>{loadError}</p>}
+          <Chat
+            key={`chat-${session}`}
+            interview={interview}
+            dev={dev}
+            messages={messages}
+            onMessages={setMessages}
+            onCost={addCost}
+          />
+          <Feedback
+            key={`feedback-${session}`}
+            interview={interview}
+            dev={dev}
+            messages={messages}
+            feedback={feedback}
+            onFeedback={setFeedback}
+            onCost={addCost}
+          />
+        </main>
+
+        <Footer />
+      </div>
+    </div>
   );
 }

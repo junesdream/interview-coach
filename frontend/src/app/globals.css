@@ -1,37 +1,62 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
 
 /* dark mode is switched by a "dark" class on <html> (set by next-themes) */
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* Light theme: warm off-white, petrol accent */
+/* Dark is the default design: these values are used unless <html> has the class "light" */
 :root {
-  --background: #f6f3ee;
-  --surface: #fbfaf7;
-  --surface-alt: #efebe4;
-  --border: #ddd7cc;
-  --foreground: #2b2f33;
-  --muted: #6b7178;
-  --accent: #0f6b7a;
-  --accent-hover: #0b5865;
-  --accent-fg: #ffffff;
-  --danger-bg: #fbeaea;
-  --danger-border: #e5b4b4;
-  --danger-text: #9b2c2c;
-  --success: #2f7d4f;
-  --warning: #a8630f;
-}
+  color-scheme: dark;
 
-/* Dark theme: deep navy, same petrol hue as accent */
-.dark {
-  --background: #0f1a2b;
-  --surface: #16243a;
-  --surface-alt: #1d2d47;
-  --border: #2a3b57;
-  --foreground: #e6ebf2;
-  --muted: #93a1b5;
-  --accent: #26879b;
-  --accent-hover: #2f9bb0;
-  --accent-fg: #ffffff;
+  --page: #0b1120;
+  --sidebar-bg: #111a2b;
+  --card: #151e2e;
+  --field: #0e1626;
+
+  --foreground: #e6eaf2;
+  --muted: #a9b3c4;
+  --subtle: #8c97ab;
+  --placeholder: #6e7a90;
+
+  /* silver borders: cards, inputs, dividers */
+  --line: rgba(214, 222, 235, 0.28);
+  --line-field: rgba(214, 222, 235, 0.24);
+  --line-divider: rgba(214, 222, 235, 0.16);
+
+  --shadow-card-value: 0 0 16px rgba(190, 204, 226, 0.08), 0 10px 24px rgba(0, 0, 0, 0.45);
+
+  /* one neon accent for actions */
+  --accent: #3df2ff;
+  --accent-hover: #7af6ff;
+  --accent-fg: #04121a;
+  --accent-soft: #3df2ff1a;
+  --accent-glow: #3df2ff55;
+  --shadow-glow-value: 0 0 14px #3df2ff55;
+  --shadow-finish-value: 0 0 10px rgba(61, 242, 255, 0.25);
+
+  /* headings glow in silver (dark only) */
+  --heading: #f1f4f9;
+  --heading-shadow: 0 0 8px rgba(214, 222, 235, 0.45), 0 0 22px rgba(214, 222, 235, 0.18);
+
+  /* example starter buttons in the empty chat */
+  --starter-fg: #e6eaf2;
+  --starter-fg-hover: #3df2ff;
+  --starter-border: rgba(214, 222, 235, 0.4);
+  --starter-border-hover: #3df2ff;
+  --starter-glow: 0 0 12px rgba(214, 222, 235, 0.12);
+  --starter-glow-hover: 0 0 18px rgba(61, 242, 255, 0.35);
+
+  /* the user's chat bubbles */
+  --mint: #2dd4bf;
+  --mint-fg: #042f2e;
+
+  /* logo */
+  --texture: none; /* paper texture is only used in light mode */
+
+  --seal: #d63a2f;
+  --cream: #fff4ec;
+
   --danger-bg: #3a1d24;
   --danger-border: #7a3340;
   --danger-text: #f0a8b0;
@@ -39,37 +64,121 @@
   --warning: #e0a95a;
 }
 
-/* makes the variables usable as Tailwind colors: bg-surface, text-muted, ... */
+.light {
+  color-scheme: light;
+
+  /* Korean hanji paper: page and sidebar have a barely visible texture,
+     cards and inputs are solid so text stays easy to read. No glow in light mode. */
+  --texture: url("/textures/hanji.svg");
+  --page: #f1eadb;
+  --sidebar-bg: #ece4d3;
+  --card: #faf6ec;
+  --field: #f4eee2;
+
+  --foreground: #2b2620;
+  --muted: #6a6153;
+  --subtle: #7a705f;
+  --placeholder: #948a78;
+
+  --line: #d6cbb6;
+  --line-field: #d6cbb6;
+  --line-divider: #e0d7c4;
+
+  --shadow-card-value: 0 1px 2px rgba(70, 50, 20, 0.06), 0 8px 20px rgba(70, 50, 20, 0.08);
+
+  --accent: #0f766e;
+  --accent-hover: #0b5f58;
+  --accent-fg: #ffffff;
+  --accent-soft: #0f766e1a;
+  --accent-glow: #0f766e33;
+  --shadow-glow-value: 0 0 0 transparent;
+  --shadow-finish-value: 0 0 0 transparent;
+
+  --heading: #2b2620;
+  --heading-shadow: none;
+
+  --starter-fg: #2b2620;
+  --starter-fg-hover: #0f766e;
+  --starter-border: #d6cbb6;
+  --starter-border-hover: #d6cbb6;
+  --starter-glow: 0 0 0 transparent;
+  --starter-glow-hover: 0 0 0 transparent;
+
+  --mint: #0f766e;
+  --mint-fg: #ffffff;
+
+  --danger-bg: #fbeaea;
+  --danger-border: #e5b4b4;
+  --danger-text: #9b2c2c;
+  --success: #2f7d4f;
+  --warning: #a8630f;
+}
+
+/* makes the variables usable as Tailwind classes: bg-card, text-muted, border-line, ... */
 @theme inline {
-  --color-background: var(--background);
-  --color-surface: var(--surface);
-  --color-surface-alt: var(--surface-alt);
-  --color-border: var(--border);
+  --color-page: var(--page);
+  --color-sidebar: var(--sidebar-bg);
+  --color-card: var(--card);
+  --color-field: var(--field);
   --color-foreground: var(--foreground);
   --color-muted: var(--muted);
+  --color-subtle: var(--subtle);
+  --color-placeholder: var(--placeholder);
+  --color-line: var(--line);
+  --color-line-field: var(--line-field);
+  --color-line-divider: var(--line-divider);
   --color-accent: var(--accent);
   --color-accent-hover: var(--accent-hover);
   --color-accent-fg: var(--accent-fg);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-glow: var(--accent-glow);
+  --color-mint: var(--mint);
+  --color-mint-fg: var(--mint-fg);
+  --color-seal: var(--seal);
+  --color-cream: var(--cream);
   --color-danger-bg: var(--danger-bg);
   --color-danger-border: var(--danger-border);
   --color-danger-text: var(--danger-text);
   --color-success: var(--success);
   --color-warning: var(--warning);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+
+  --shadow-card: var(--shadow-card-value);
+  --shadow-glow: var(--shadow-glow-value);
+  --shadow-finish: var(--shadow-finish-value);
+
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-heading: var(--font-space-grotesk), var(--font-inter), sans-serif;
+  --font-logo: var(--font-noto-serif-kr), "Noto Serif KR", serif;
 }
 
 body {
-  background: var(--background);
+  background-color: var(--page);
+  background-image: var(--texture);
   color: var(--foreground);
-  font-family: var(--font-sans), Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans);
   font-size: 1rem; /* 16px */
 }
 
-/* dark date picker and dropdowns in dark mode */
-html {
-  color-scheme: light;
+/* headings: neon in dark mode, plain text color in light mode */
+@utility heading-glow {
+  color: var(--heading);
+  text-shadow: var(--heading-shadow);
 }
-html.dark {
-  color-scheme: dark;
+
+/* example starter buttons: border and glow come from the variables above */
+@utility starter-btn {
+  border: 1px solid var(--starter-border);
+  box-shadow: var(--starter-glow);
+  color: var(--starter-fg);
+
+  &:hover {
+    border-color: var(--starter-border-hover);
+    box-shadow: var(--starter-glow-hover);
+    color: var(--starter-fg-hover);
+  }
+}
+
+/* paper texture on top of the background color (sidebar) */
+@utility textured {
+  background-image: var(--texture);
 }
