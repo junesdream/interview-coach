@@ -22,10 +22,10 @@ export default function SegmentedField({ label, value, options, onChange }: Prop
               role="radio"
               aria-checked={selected}
               onClick={() => onChange(o)}
-              className={`min-h-11 rounded-[10px] border text-base ${
+              className={`min-h-11 rounded-[10px] text-base ${
                 selected
-                  ? "border-accent bg-accent-soft font-medium text-accent"
-                  : "border-line-field bg-field text-muted hover:border-line hover:text-foreground"
+                  ? "border-2 border-seal bg-seal-soft font-medium text-seal-select-text"
+                  : "border-[1.5px] border-line-field bg-field text-muted hover:border-line hover:text-foreground"
               }`}
             >
               {o}

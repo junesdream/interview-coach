@@ -10,8 +10,8 @@ type Props = {
 export default function CollapsibleRow({ icon, title, children }: Props) {
   return (
     <details className="group rounded-[10px] border border-line-divider">
-      <summary className="flex min-h-11 cursor-pointer list-none items-center gap-3 px-3 text-base font-medium hover:bg-accent-soft [&::-webkit-details-marker]:hidden">
-        <span className="text-accent">{icon}</span>
+      <summary className="flex min-h-11 cursor-pointer list-none items-center gap-3 px-3 text-base font-medium hover:bg-hover-soft [&::-webkit-details-marker]:hidden">
+        <span className="text-silver">{icon}</span>
         <span className="flex-1">{title}</span>
         <ChevronDown className="size-4 text-muted transition-transform group-open:rotate-180" />
       </summary>

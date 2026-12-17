@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Chat from "@/components/Chat";
 import type { UiMessage } from "@/components/Chat";
+import ErrorMessage from "@/components/ErrorMessage";
 import Feedback from "@/components/Feedback";
 import Footer from "@/components/Footer";
 import MobileMenu from "@/components/MobileMenu";
@@ -10,7 +11,6 @@ import Sidebar from "@/components/Sidebar";
 import TopBar from "@/components/TopBar";
 import { getOptions } from "@/lib/api";
 import type { DevConfig, InterviewConfig, InterviewFeedback, Options } from "@/lib/api";
-import { errorClass } from "@/lib/ui";
 
 // start values, default values (technique is set when the options arrive)
 const DEFAULT_INTERVIEW: InterviewConfig = {
@@ -104,7 +104,7 @@ export default function Home() {
   return (
     <div className="min-h-screen">
       {/* large screens: fixed sidebar */}
-      <aside className="fixed inset-y-0 left-0 z-20 hidden w-80 textured overflow-y-auto border-r border-line bg-sidebar lg:block">
+      <aside className="fixed inset-y-0 left-0 z-20 hidden w-80 textured overflow-y-auto border-r-[1.5px] border-line bg-sidebar lg:block">
         {sidebar}
       </aside>
 
@@ -116,7 +116,7 @@ export default function Home() {
         />
 
         <main className="mx-auto w-full max-w-[860px] flex-1 space-y-4 px-4 py-6 sm:px-8">
-          {loadError && <p className={errorClass}>{loadError}</p>}
+          {loadError && <ErrorMessage>{loadError}</ErrorMessage>}
           <Chat
             key={`chat-${session}`}
             interview={interview}

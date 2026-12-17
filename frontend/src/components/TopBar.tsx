@@ -1,3 +1,4 @@
+import LevelStamp from "@/components/LevelStamp";
 import ThemeToggle from "@/components/ThemeToggle";
 import type { InterviewConfig } from "@/lib/api";
 import { chipClass, formatCost } from "@/lib/ui";
@@ -23,13 +24,13 @@ export default function TopBar({ interview, totalCost, mobileMenu }: Props) {
           {interview.interview_type} interview
         </h1>
         {interview.role && <span className={`${chipClass} max-w-48 truncate`}>{interview.role}</span>}
-        <span className={chipClass}>{interview.seniority}</span>
+        <LevelStamp level={interview.seniority} />
       </div>
 
       <div className="ml-auto flex items-center gap-3">
         <span className={`${chipClass} gap-2 py-2`}>
           <span className="hidden sm:inline">Cost</span>
-          <span className="font-medium text-accent">{formatCost(totalCost)}</span>
+          <span className="font-semibold text-heading">{formatCost(totalCost)}</span>
         </span>
         <ThemeToggle />
       </div>

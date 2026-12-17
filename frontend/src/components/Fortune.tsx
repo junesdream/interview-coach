@@ -3,9 +3,10 @@
 import { useState } from "react";
 import { Sparkles } from "lucide-react";
 import CollapsibleRow from "@/components/CollapsibleRow";
+import ErrorMessage from "@/components/ErrorMessage";
 import { getFortune } from "@/lib/api";
 import type { FortuneResponse } from "@/lib/api";
-import { buttonClass, errorClass, formatCost, inputClass, labelClass } from "@/lib/ui";
+import { formatCost, inputClass, labelClass, secondaryButtonClass } from "@/lib/ui";
 
 type Props = {
   role: string;
@@ -66,14 +67,14 @@ export default function Fortune({ role, model, maxTokens, onCost }: Props) {
         />
       </label>
       <button
-        className={buttonClass}
+        className={secondaryButtonClass}
         onClick={read}
         disabled={loading || !birthday || !interviewDay}
       >
         {loading ? "Reading the stars..." : "Read my fortune"}
       </button>
 
-      {error && <p className={errorClass}>{error}</p>}
+      {error && <ErrorMessage>{error}</ErrorMessage>}
 
       {result && (
         <div className="space-y-2">

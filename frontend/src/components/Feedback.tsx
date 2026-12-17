@@ -4,7 +4,9 @@ import { useState } from "react";
 import { getFeedback, toSettings } from "@/lib/api";
 import type { DevConfig, InterviewConfig, InterviewFeedback } from "@/lib/api";
 import type { UiMessage } from "@/components/Chat";
-import { cardClass, errorClass, finishButtonClass } from "@/lib/ui";
+import ErrorMessage from "@/components/ErrorMessage";
+import StampButton from "@/components/StampButton";
+import { cardClass } from "@/lib/ui";
 
 type Props = {
   interview: InterviewConfig;
@@ -48,17 +50,17 @@ export default function Feedback({
   return (
     <section className="space-y-4">
       <div className="flex justify-end">
-        <button
-          className={finishButtonClass}
+        <StampButton
+          variant="outline"
           onClick={finish}
           disabled={loading || messages.length === 0}
           title={messages.length === 0 ? "Answer at least one question first" : undefined}
         >
           {loading ? "Evaluating..." : "Finish and get feedback"}
-        </button>
+        </StampButton>
       </div>
 
-      {error && <p className={errorClass}>{error}</p>}
+      {error && <ErrorMessage>{error}</ErrorMessage>}
 
       {feedback && (
         <div className={`${cardClass} space-y-5 text-base`}>

@@ -3,9 +3,9 @@ import DevSettings from "@/components/DevSettings";
 import Fortune from "@/components/Fortune";
 import InterviewSettings from "@/components/InterviewSettings";
 import Logo from "@/components/Logo";
+import StampButton from "@/components/StampButton";
 import UserBlock from "@/components/UserBlock";
 import type { DevConfig, InterviewConfig, Options } from "@/lib/api";
-import { accentOutlineClass } from "@/lib/ui";
 
 type Props = {
   options: Options | null; // null while the options are loading
@@ -33,13 +33,10 @@ export default function Sidebar({
     <div className="flex min-h-full flex-col gap-5 p-5">
       <Logo size={44} />
 
-      <button
-        className={`${accentOutlineClass} flex items-center justify-center gap-2`}
-        onClick={onNewInterview}
-      >
+      <StampButton variant="filled" className="w-full" onClick={onNewInterview}>
         <Plus className="size-5" />
         New interview
-      </button>
+      </StampButton>
 
       {options ? (
         <>

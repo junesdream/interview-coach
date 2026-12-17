@@ -1,9 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import ErrorMessage from "@/components/ErrorMessage";
+import StampButton from "@/components/StampButton";
 import { sendChat, toSettings } from "@/lib/api";
 import type { DevConfig, InterviewConfig, Usage } from "@/lib/api";
-import { buttonClass, errorClass, formatCost, starterClass } from "@/lib/ui";
+import { formatCost, starterClass } from "@/lib/ui";
 
 // example first messages for the empty chat
 const STARTERS = [
@@ -120,12 +122,12 @@ export default function Chat({ interview, dev, messages, onMessages, onCost }: P
         {messages.map((m, i) =>
           m.role === "assistant" ? (
             <div key={i} className="flex max-w-[85%] items-start gap-3 self-start">
-              <span className="flex size-9 shrink-0 items-center justify-center rounded-full border border-accent font-heading text-sm font-bold text-accent shadow-glow">
+              <span className="flex size-9 shrink-0 items-center justify-center rounded-full border border-silver font-heading text-sm font-bold text-silver">
                 AI
               </span>
               <div className="min-w-0">
-                <p className="mb-1 text-sm font-medium text-accent">Interviewer</p>
-                <div className="whitespace-pre-wrap rounded-[4px_14px_14px_14px] border border-line bg-card px-4 py-3 text-base shadow-card">
+                <p className="mb-1 text-sm font-medium text-silver">Interviewer</p>
+                <div className="whitespace-pre-wrap rounded-[4px_14px_14px_14px] border-[1.5px] border-line bg-card px-4 py-3 text-base shadow-card">
                   {m.content}
                 </div>
                 {m.usage && (
@@ -139,7 +141,7 @@ export default function Chat({ interview, dev, messages, onMessages, onCost }: P
           ) : (
             <div key={i} className="max-w-[85%] self-end">
               <p className="mb-1 text-right text-sm font-medium text-muted">You</p>
-              <div className="whitespace-pre-wrap rounded-[14px_4px_14px_14px] bg-mint px-4 py-3 text-base text-mint-fg">
+              <div className="whitespace-pre-wrap rounded-[14px_4px_14px_14px] bg-bubble px-4 py-3 text-base text-bubble-fg">
                 {m.content}
               </div>
             </div>
@@ -150,11 +152,11 @@ export default function Chat({ interview, dev, messages, onMessages, onCost }: P
         <div ref={bottomRef} />
       </div>
 
-      {error && <p className={errorClass}>{error}</p>}
+      {error && <ErrorMessage>{error}</ErrorMessage>}
 
       {/* one container for input and button: the input itself has no border */}
       <form
-        className="flex items-center gap-2 rounded-[14px] border border-line bg-card p-2 shadow-card focus-within:border-accent"
+        className="flex items-center gap-2 rounded-[14px] border-[1.5px] border-line bg-card p-2 shadow-card focus-within:border-line-focus focus-within:ring-2 focus-within:ring-focus"
         onSubmit={(e) => {
           e.preventDefault();
           send();
@@ -167,13 +169,14 @@ export default function Chat({ interview, dev, messages, onMessages, onCost }: P
           onChange={(e) => setInput(e.target.value)}
           placeholder="Ask a question or answer the interviewer"
         />
-        <button
-          className={buttonClass}
+        <StampButton
+          variant="filled"
+          type="submit"
           disabled={loading || !input.trim()}
           title={input.trim() ? undefined : "Type a message first"}
         >
           Send
-        </button>
+        </StampButton>
       </form>
     </section>
   );
