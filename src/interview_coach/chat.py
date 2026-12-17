@@ -1,7 +1,7 @@
 import json
 
-from guard import GUARD_RULE
-from prompts import (
+from interview_coach.guard import GUARD_RULE
+from interview_coach.prompts import (
     CONTEXT_RULE,
     LENGTH_RULE,
     LEVEL_RULE,
@@ -9,7 +9,7 @@ from prompts import (
     ROLE_RULE,
     STYLE_RULE,
 )
-from rubrics import RUBRICS
+from interview_coach.rubrics import RUBRICS
 
 
 def build_system_prompt(technique: str, interview_type: str, seniority: str, style: str) -> str:

@@ -145,3 +145,14 @@
 **Alternative:** One persona prompt per tone. More prompts to maintain for the same result.
 
 **Learned:** Two instructions about the same thing conflict. One clear rule with priority works better.
+
+
+## Step 19: Refactor for reuse + pytest
+
+**What:** Project renamed to `interview-coach` and installed as a package (`uv sync`), imports are now `from interview_coach.x import ...`. Price lookup moved to `pricing.py` (no Streamlit) with a pure `calc_cost()`. `app.py` split into small functions plus `main()`. First pytest tests in `tests/`.
+
+**Why:** The core logic should be reusable in a FastAPI backend later. Pure functions without Streamlit are also easy to test without API calls.
+
+**Alternative:** Keep the flat script and test later. Cheaper now, but the move to FastAPI would be a bigger rewrite.
+
+**Learned:** Keep UI code (`st.*`) and logic apart. What has no UI can be tested with simple asserts.
