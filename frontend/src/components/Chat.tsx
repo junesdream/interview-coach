@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import ErrorMessage from "@/components/ErrorMessage";
+import RequestError from "@/components/RequestError";
 import StampButton from "@/components/StampButton";
 import { sendChat, toSettings } from "@/lib/api";
 import type { DevConfig, InterviewConfig, Usage } from "@/lib/api";
@@ -33,7 +33,7 @@ type Props = {
 export default function Chat({ interview, dev, messages, onMessages, onCost, waking }: Props) {
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
+  const [error, setError] = useState<Error | null>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -53,7 +53,7 @@ export default function Chat({ interview, dev, messages, onMessages, onCost, wak
     const text = input.trim();
     if (!text || loading) return;
 
-    setError("");
+    setError(null);
     setLoading(true);
     setInput("");
     const userMessage: UiMessage = { role: "user", content: text };
@@ -87,7 +87,7 @@ export default function Chat({ interview, dev, messages, onMessages, onCost, wak
       // remove the unanswered message and give the text back to the user
       onMessages(messages);
       setInput(text);
-      setError(e instanceof Error ? e.message : "Something went wrong");
+      setError(e instanceof Error ? e : new Error("Something went wrong"));
     } finally {
       setLoading(false);
     }
@@ -157,7 +157,7 @@ export default function Chat({ interview, dev, messages, onMessages, onCost, wak
         <div ref={bottomRef} />
       </div>
 
-      {error && <ErrorMessage>{error}</ErrorMessage>}
+      {error && <RequestError error={error} />}
 
       {/* one container for input and button: the input itself has no border */}
       <form

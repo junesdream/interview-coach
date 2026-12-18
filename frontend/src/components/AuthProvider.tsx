@@ -10,6 +10,7 @@ type AuthValue = {
   loading: boolean; // true until we know if someone is signed in
   signInWithEmail: (email: string) => Promise<void>; // throws an Error if it fails
   signInWithGitHub: () => Promise<void>; // leaves the page for GitHub, throws an Error if it fails
+  updateDisplayName: (name: string) => Promise<void>; // throws an Error if it fails
   signOut: () => Promise<void>;
 };
 
@@ -52,6 +53,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     if (error) throw new Error(error.message);
   }
 
+  async function updateDisplayName(name: string) {
+    const { error } = await getSupabase().auth.updateUser({ data: { display_name: name } });
+    if (error) throw new Error(error.message);
+  }
+
   async function signOut() {
     await getSupabase().auth.signOut();
   }
@@ -62,6 +68,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     loading,
     signInWithEmail,
     signInWithGitHub,
+    updateDisplayName,
     signOut,
   };
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

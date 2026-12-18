@@ -4,7 +4,7 @@ import { useState } from "react";
 import { getFeedback, toSettings } from "@/lib/api";
 import type { DevConfig, InterviewConfig, InterviewFeedback } from "@/lib/api";
 import type { UiMessage } from "@/components/Chat";
-import ErrorMessage from "@/components/ErrorMessage";
+import RequestError from "@/components/RequestError";
 import StampButton from "@/components/StampButton";
 import { cardClass } from "@/lib/ui";
 
@@ -26,10 +26,10 @@ export default function Feedback({
   onCost,
 }: Props) {
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
+  const [error, setError] = useState<Error | null>(null);
 
   async function finish() {
-    setError("");
+    setError(null);
     setLoading(true);
     try {
       const res = await getFeedback({
@@ -41,7 +41,7 @@ export default function Feedback({
       onFeedback(res.feedback);
       onCost(res.cost_usd);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Something went wrong");
+      setError(e instanceof Error ? e : new Error("Something went wrong"));
     } finally {
       setLoading(false);
     }
@@ -60,7 +60,7 @@ export default function Feedback({
         </StampButton>
       </div>
 
-      {error && <ErrorMessage>{error}</ErrorMessage>}
+      {error && <RequestError error={error} />}
 
       {feedback && (
         <div className={`${cardClass} space-y-5 text-base`}>

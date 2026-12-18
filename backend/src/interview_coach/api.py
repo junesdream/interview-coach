@@ -1,6 +1,6 @@
 import os
 
-from fastapi import FastAPI, HTTPException
+from fastapi import Depends, FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from openai import APIError
 from pydantic import ValidationError
@@ -14,6 +14,7 @@ from interview_coach.client import get_client
 from interview_coach.feedback import InterviewFeedback
 from interview_coach.fortune import biorhythm, chinese_animal, zodiac_sign
 from interview_coach.guard import MAX_INPUT_LEN, MAX_JD_LEN, MAX_ROLE_LEN, check_input
+from interview_coach.limits import check_daily_limit
 from interview_coach.llm import (
     build_fortune_messages,
     chat_completion,
@@ -48,7 +49,7 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=[o.strip() for o in origins],
     allow_methods=["*"],
-    allow_headers=["*"],
+    allow_headers=["Authorization", "Content-Type"],
 )
 
 
@@ -85,7 +86,9 @@ def options() -> OptionsResponse:
 
 
 # plain "def" (not async): FastAPI runs it in a thread, so the blocking LLM call is fine
-@app.post("/api/chat", response_model=ChatResponse)
+@app.post(
+    "/api/chat", response_model=ChatResponse, dependencies=[Depends(check_daily_limit)]
+)
 def chat(req: ChatRequest) -> ChatResponse:
     # layer 1: free checks
     check_or_400(req.message, MAX_INPUT_LEN)
@@ -127,7 +130,9 @@ def chat(req: ChatRequest) -> ChatResponse:
     return ChatResponse(answer=answer, tokens_in=tokens_in, tokens_out=tokens_out, cost_usd=cost)
 
 
-@app.post("/api/feedback", response_model=FeedbackResponse)
+@app.post(
+    "/api/feedback", response_model=FeedbackResponse, dependencies=[Depends(check_daily_limit)]
+)
 def feedback(req: FeedbackRequest) -> FeedbackResponse:
     s = req.settings
     history = [m.model_dump() for m in req.history]
@@ -159,7 +164,9 @@ def feedback(req: FeedbackRequest) -> FeedbackResponse:
     )
 
 
-@app.post("/api/fortune", response_model=FortuneResponse)
+@app.post(
+    "/api/fortune", response_model=FortuneResponse, dependencies=[Depends(check_daily_limit)]
+)
 def fortune(req: FortuneRequest) -> FortuneResponse:
     if req.role:
         check_or_400(req.role, MAX_ROLE_LEN)

@@ -3,7 +3,7 @@
 import { useState, useSyncExternalStore } from "react";
 import { Sparkles } from "lucide-react";
 import CollapsibleRow from "@/components/CollapsibleRow";
-import ErrorMessage from "@/components/ErrorMessage";
+import RequestError from "@/components/RequestError";
 import { getFortune } from "@/lib/api";
 import type { FortuneResponse } from "@/lib/api";
 import { formatCost, inputClass, labelClass, secondaryButtonClass } from "@/lib/ui";
@@ -32,10 +32,10 @@ export default function Fortune({ role, model, maxTokens, onCost }: Props) {
   const day = interviewDay ?? today;
   const [result, setResult] = useState<FortuneResponse | null>(null);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
+  const [error, setError] = useState<Error | null>(null);
 
   async function read() {
-    setError("");
+    setError(null);
     setLoading(true);
     try {
       const res = await getFortune({
@@ -48,7 +48,7 @@ export default function Fortune({ role, model, maxTokens, onCost }: Props) {
       setResult(res);
       onCost(res.cost_usd);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Something went wrong");
+      setError(e instanceof Error ? e : new Error("Something went wrong"));
     } finally {
       setLoading(false);
     }
@@ -85,7 +85,7 @@ export default function Fortune({ role, model, maxTokens, onCost }: Props) {
         {loading ? "Reading the stars..." : "Read my fortune"}
       </button>
 
-      {error && <ErrorMessage>{error}</ErrorMessage>}
+      {error && <RequestError error={error} />}
 
       {result && (
         <div className="space-y-2">

@@ -83,9 +83,24 @@ export function toSettings(interview: InterviewConfig, dev: DevConfig): Settings
   };
 }
 
-// FastAPI sends "detail" as a string (400, 502) or as a list (422)
+// An error answer from the API. status and signedIn are used for the daily limit (429).
+export class ApiError extends Error {
+  status: number;
+  signedIn: boolean;
+
+  constructor(message: string, status: number, signedIn = false) {
+    super(message);
+    this.status = status;
+    this.signedIn = signedIn;
+  }
+}
+
+// FastAPI sends "detail" as a string (400, 502), as a list (422) or as an object (429)
 function detailToText(detail: unknown): string | undefined {
   if (typeof detail === "string") return detail;
+  if (detail && typeof detail === "object" && "message" in detail) {
+    return String(detail.message);
+  }
   if (Array.isArray(detail)) {
     return detail.map((d) => d?.msg ?? String(d)).join("; ");
   }
@@ -118,13 +133,20 @@ async function request<T>(path: string, body?: unknown, timeoutMs = SLOW_TIMEOUT
 
   if (!res.ok) {
     let message = `Request failed (${res.status})`;
+    let signedIn = false;
     try {
       const data = await res.json();
       message = detailToText(data.detail) ?? message;
+      signedIn = data.detail?.signed_in === true;
     } catch {
       // body is not JSON, keep the default message
     }
-    throw new Error(message);
+    if (res.status === 401) {
+      // the token is not valid anymore: sign out, the next requests go as guest
+      await getSupabase().auth.signOut();
+      message = "Your login expired. Please sign in again.";
+    }
+    throw new ApiError(message, res.status, signedIn);
   }
   return res.json();
 }

@@ -18,8 +18,9 @@ const useMounted = () =>
 export default function ThemeToggle() {
   const { resolvedTheme, setTheme } = useTheme();
   const mounted = useMounted();
-  const isDark = resolvedTheme === "dark";
-  const label = isDark ? "Switch to light mode" : "Switch to dark mode";
+  const isDark = mounted && resolvedTheme === "dark";
+  // before mount the server and the browser must render the same text
+  const label = !mounted ? "Toggle theme" : isDark ? "Switch to light mode" : "Switch to dark mode";
 
   return (
     <button

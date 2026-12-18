@@ -1,3 +1,5 @@
+import json
+
 from openai import OpenAI
 from pydantic import BaseModel, ConfigDict
 
@@ -40,7 +42,10 @@ def moderate(client: OpenAI, text: str):
         },
     )
     content = response.choices[0].message.content
-    if not content:
+    try:
+        # the model sometimes adds text after the JSON: read only the first JSON object
+        data, _ = json.JSONDecoder().raw_decode((content or "").strip())
+        return ModerationResult.model_validate(data), response.usage
+    except ValueError:
         # fail-open: blocklist and GUARD_RULE still protect
         return ModerationResult(allowed=True, reason="moderation unavailable"), response.usage
-    return ModerationResult.model_validate_json(content), response.usage

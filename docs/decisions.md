@@ -264,3 +264,14 @@
 **Alternative:** Clerk (ready-made UI, but more vendor lock-in and a paid plan for more users) or Auth.js (runs in our own Next.js app, but we would need our own database and email sending, and the Python backend would need a way to check its sessions).
 
 **Learned:** The Supabase client is created on first use in the browser, not at import time, so the server never builds it during prerender (important with Cache Components). The app still works without login: no session means no header. The backend can later check the JWT without a second user database.
+
+
+## Step 31: JWT check in FastAPI and daily limits
+
+**What:** The backend now knows who calls it. `auth.py` has a dependency `get_optional_user`: no `Authorization` header means guest, a valid Supabase token gives the user id (the `sub` claim), a bad or expired token gives 401. The token is checked with Supabase's public keys (JWKS, cached by `PyJWKClient`), the algorithm list (ES256, RS256), issuer and audience. `limits.py` counts requests per day across `/api/chat`, `/api/feedback` and `/api/fortune`: 10 per IP for guests, 100 per user id when signed in. Over the limit gives 429 with `{"message": "Daily limit reached.", "signed_in": ...}`. The frontend shows this as an amber message with a "Sign in" button for guests, and on 401 it signs the user out. Without `SUPABASE_URL` everyone is a guest, so local development works without Supabase.
+
+**Why:** Every request costs real money (OpenRouter). Without a limit, one script could empty the budget. Guests are limited by IP, signed-in users by id, so login is a real benefit and not only a button. Checking the signature locally needs no extra network call per request, and the token cannot be faked without Supabase's private key.
+
+**Alternative:** Redis or a database for the counters (survives restarts and works with many servers, but needs another service). Calling Supabase `getUser()` on every request (always up to date, but one more network call each time and a hard dependency on Supabase). `slowapi` was checked: it counts in sliding time windows, not per calendar day, and a limit that depends on the user and is shared by three endpoints needs more code than a small counter.
+
+**Learned:** Known limit: the counters are in memory, so they reset when Render restarts or sleeps, and they are per process (fine for one Uvicorn worker). Many people behind one IP (school, office) share the guest limit. Rejected and failed requests are counted too, which is fine for protecting the budget. CORS must list the `Authorization` header, otherwise the browser blocks requests of signed-in users. If Supabase's key server cannot be reached the API answers 503, not 401, so users are not signed out by mistake.
