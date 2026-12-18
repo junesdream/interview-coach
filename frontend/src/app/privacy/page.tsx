@@ -8,43 +8,49 @@ const h2 = "pt-2 font-heading text-lg font-bold";
 export default function PrivacyPage() {
   return (
     <LegalPage title="Privacy">
+      <p className="text-muted">Last updated: December 2026</p>
+
       <h2 className={h2}>Who is responsible</h2>
       <p>
-        [YOUR NAME], [ADDRESS], [EMAIL]
-      </p>
-
-      <h2 className={h2}>What happens to your text</h2>
-      <p className="text-muted">
-        When you chat, the text you type (answers, role, job description) is sent to the backend of
-        this app. The backend forwards it to OpenRouter and the language model behind it, which
-        process the text and return the answer. The app does not have a database and stores
-        nothing on the server. The chat only lives in your browser until you close or reset the
-        page.
+        RainbowDev, Maybach Ufer, 12042 Berlin, Germany, mail@gmail.com
       </p>
 
       <h2 className={h2}>Hosting</h2>
       <p className="text-muted">
-        The website is hosted on Vercel and the backend on Render. These providers may keep
-        technical server logs (for example your IP address and the time of the request). Do not
-        enter personal or confidential data into the chat.
+        The website runs on Vercel and the backend on Render. To deliver the site, these providers
+        process technical data such as your IP address and the time of your request.
       </p>
 
-      <h2 className={h2}>Cookies and tracking</h2>
+      <h2 className={h2}>Chat</h2>
       <p className="text-muted">
-        This app does not use tracking or advertising. Your light/dark mode choice is saved in
-        your browser (local storage) so it is remembered.
+        Your messages, the role and the job description are sent to OpenRouter and to the AI model
+        provider you select, so they can write the answers. Our server stores nothing of this. The
+        chat only exists in your browser. Do not enter personal or confidential data.
       </p>
 
       <h2 className={h2}>Sign-in</h2>
       <p className="text-muted">
-        If you sign in, your email address is stored by Supabase (EU region, Frankfurt) only to log
-        you in.
+        Signing in is optional. Supabase (EU, Frankfurt) stores your email address and, if you
+        sign in with GitHub, your GitHub name and avatar. This is only used to sign you in. You can
+        ask for deletion at mail@mail.com.
+      </p>
+
+      <h2 className={h2}>Daily limits</h2>
+      <p className="text-muted">
+        To limit the daily number of requests, your IP address (or your user id when signed in) is
+        counted in the server memory for one day. It is not stored permanently.
+      </p>
+
+      <h2 className={h2}>Browser storage</h2>
+      <p className="text-muted">
+        Your browser stores only your login session and your light/dark choice. There is no
+        tracking and there are no analytics cookies.
       </p>
 
       <h2 className={h2}>Your rights</h2>
       <p className="text-muted">
-        You can ask [YOUR NAME] at [EMAIL] about data related to you. Details for your country:
-        [ADD LEGAL TEXT].
+        You have the right to access, correct and delete your data, and to complain to a
+        supervisory authority. Write to mail@mail.com for any request.
       </p>
     </LegalPage>
   );

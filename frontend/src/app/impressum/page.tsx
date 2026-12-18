@@ -10,18 +10,18 @@ export default function ImpressumPage() {
     <LegalPage title="Impressum">
       <h2 className={h2}>Provider</h2>
       <p>
-        [YOUR NAME]
+        RainbowDev
         <br />
-        [ADDRESS]
+        Maybach Ufer
         <br />
-        [POSTAL CODE] [CITY], [COUNTRY]
+        12042 Berlin, Germany
       </p>
 
       <h2 className={h2}>Contact</h2>
       <p>
-        Email: [EMAIL]
+        Email: mail@gmail.com
         <br />
-        Phone (optional): [PHONE]
+        Phone number: +49 123 456789
       </p>
 
       <h2 className={h2}>About this project</h2>

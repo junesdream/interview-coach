@@ -8,7 +8,7 @@
 
 A mock-interview chat for technical and behavioral interviews. You enter a role, optionally paste a job ad, and answer the interviewer's questions. At the end an LLM judge scores your answers against a rubric.
 
-👉 **Live demo: https://interview-coach-murex.vercel.app**
+👉 **Try it: https://interview-coach-murex.vercel.app**
 The backend runs on the Render free tier, so the first request can take up to 60 s while it wakes up.
 
 ## 📸 Screenshots
@@ -36,6 +36,9 @@ Dark theme with silver borders, light theme on Korean hanji paper. The logo is a
 | 🎛️ Developer settings | Model, temperature, max tokens, reasoning effort |
 | 🔮 Interview fortune | Just for fun: zodiac and biorhythm are calculated in code, the LLM writes the text |
 | 🌗 Sidebar UI | Settings in a sidebar (menu on mobile), light and dark mode |
+| 🔐 Login | Sign in with GitHub or email link (Supabase Auth) |
+| 🪪 JWT check | FastAPI verifies the Supabase token with its public keys |
+| ⏱️ Daily limits | 10 requests for guests (per IP), 100 when signed in |
 | ⚡ Instant UI | Default options show at once, a status pill explains the Render cold start |
 
 ---
@@ -45,11 +48,14 @@ Dark theme with silver borders, light theme on Korean hanji paper. The logo is a
 ```mermaid
 flowchart LR
     U[Browser] --> F[Next.js<br/>Vercel]
-    F -->|REST + JSON| B[FastAPI<br/>Render]
+    F -->|1. sign in| S[Supabase Auth<br/>Frankfurt]
+    S -->|2. JWT| F
+    F -->|3. REST + Bearer JWT| B[FastAPI<br/>Render]
+    B -.->|4. public keys| S
     B -->|OpenAI SDK| O[OpenRouter<br/>LLM]
 ```
 
-The backend stores nothing. The frontend keeps the chat and sends the whole history with every request.
+The backend stores no chats. The frontend keeps the chat and sends the whole history with every request. FastAPI checks the JWT on every call and counts the daily limit in memory.
 
 **Guard layers** for every chat message:
 
