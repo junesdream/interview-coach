@@ -3,6 +3,7 @@
 import io
 
 from pypdf import PdfReader
+from pypdf.errors import PyPdfError
 
 MAX_BYTES = 2 * 1024 * 1024  # 2 MB
 MAX_CHARS = 15_000
@@ -21,8 +22,8 @@ def _pdf_text(data: bytes) -> str:
             if total > MAX_CHARS:  # enough, do not read the other pages
                 break
         return "\n".join(texts)
-    except Exception:  # pypdf raises many different errors for broken files
-        raise ValueError("Could not read the PDF.")
+    except (PyPdfError, ValueError, KeyError, TypeError) as e:  # broken or unusual PDFs
+        raise ValueError("Could not read the PDF.") from e
 
 
 def extract_text(filename: str, data: bytes) -> str:
