@@ -21,6 +21,7 @@ const DEFAULT_INTERVIEW: InterviewConfig = {
   style: "neutral",
   role: "",
   job_description: "",
+  cv: "",
 };
 const DEFAULT_DEV: DevConfig = {
   technique: DEFAULT_OPTIONS.techniques[0],

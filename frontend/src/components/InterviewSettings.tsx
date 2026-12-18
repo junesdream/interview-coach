@@ -2,6 +2,7 @@ import { useId } from "react";
 import CommitInput from "@/components/CommitInput";
 import SegmentedField from "@/components/SegmentedField";
 import SelectField from "@/components/SelectField";
+import TextUploadField from "@/components/TextUploadField";
 import type { InterviewConfig, Options } from "@/lib/api";
 import { cardClass } from "@/lib/ui";
 
@@ -64,13 +65,20 @@ export default function InterviewSettings({ options, config, resetKey, onChange 
         ))}
       </datalist>
 
-      <CommitInput
+      <TextUploadField
         label="Job description (optional)"
         value={config.job_description}
         key={`jd-${resetKey}`}
-        multiline
         placeholder="Paste the job ad here"
         onCommit={(v) => onChange({ job_description: v })}
+      />
+
+      <TextUploadField
+        label="Your CV (optional)"
+        value={config.cv}
+        key={`cv-${resetKey}`}
+        placeholder="Paste your CV here"
+        onCommit={(v) => onChange({ cv: v })}
       />
     </section>
   );

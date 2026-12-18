@@ -1,6 +1,6 @@
 import os
 
-from fastapi import Depends, FastAPI, HTTPException
+from fastapi import Depends, FastAPI, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from openai import APIError
 from pydantic import ValidationError
@@ -11,9 +11,16 @@ from interview_coach.chat import (
     build_system_prompt,
 )
 from interview_coach.client import get_client
+from interview_coach.extract import MAX_BYTES, extract_text
 from interview_coach.feedback import InterviewFeedback
 from interview_coach.fortune import biorhythm, chinese_animal, zodiac_sign
-from interview_coach.guard import MAX_INPUT_LEN, MAX_JD_LEN, MAX_ROLE_LEN, check_input
+from interview_coach.guard import (
+    MAX_CV_LEN,
+    MAX_INPUT_LEN,
+    MAX_JD_LEN,
+    MAX_ROLE_LEN,
+    check_input,
+)
 from interview_coach.limits import check_daily_limit
 from interview_coach.llm import (
     build_fortune_messages,
@@ -34,6 +41,7 @@ from interview_coach.pricing import calc_cost, get_prices
 from interview_coach.schemas import (
     ChatRequest,
     ChatResponse,
+    ExtractResponse,
     FeedbackRequest,
     FeedbackResponse,
     FortuneRequest,
@@ -85,6 +93,19 @@ def options() -> OptionsResponse:
     )
 
 
+# No daily limit here: this endpoint makes no LLM call
+@app.post("/api/extract", response_model=ExtractResponse)
+def extract(file: UploadFile) -> ExtractResponse:
+    # read one byte more than allowed, so a big file is rejected without reading all of it
+    data = file.file.read(MAX_BYTES + 1)
+    try:
+        text = extract_text(file.filename or "", data)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    check_or_400(text, MAX_CV_LEN)  # same guard as for typed text
+    return ExtractResponse(text=text, chars=len(text))
+
+
 # plain "def" (not async): FastAPI runs it in a thread, so the blocking LLM call is fine
 @app.post(
     "/api/chat", response_model=ChatResponse, dependencies=[Depends(check_daily_limit)]
@@ -96,12 +117,17 @@ def chat(req: ChatRequest) -> ChatResponse:
         check_or_400(req.role, MAX_ROLE_LEN)
     if req.job_description:
         check_or_400(req.job_description, MAX_JD_LEN)
+    if req.cv:
+        check_or_400(req.cv, MAX_CV_LEN)
 
     s = req.settings
     client = get_client()
     try:
         # layer 2: LLM moderation, one call for all user texts
-        text = f"Answer: {req.message}\nRole: {req.role}\nJob description: {req.job_description}"
+        text = (
+            f"Answer: {req.message}\nRole: {req.role}\n"
+            f"Job description: {req.job_description}\nCV: {req.cv}"
+        )
         verdict, mod_usage = moderate(client, text)
         if not verdict.allowed:
             raise HTTPException(status_code=400, detail=verdict.reason)
@@ -109,7 +135,7 @@ def chat(req: ChatRequest) -> ChatResponse:
         system_prompt = build_system_prompt(s.technique, s.interview_type, s.seniority, s.style)
         history = [m.model_dump() for m in req.history]
         history.append({"role": "user", "content": req.message})
-        messages = build_messages(system_prompt, req.role, req.job_description, history)
+        messages = build_messages(system_prompt, req.role, req.job_description, history, req.cv)
 
         response = chat_completion(
             client, s.model, messages, s.temperature, s.max_tokens, s.effort
@@ -134,6 +160,8 @@ def chat(req: ChatRequest) -> ChatResponse:
     "/api/feedback", response_model=FeedbackResponse, dependencies=[Depends(check_daily_limit)]
 )
 def feedback(req: FeedbackRequest) -> FeedbackResponse:
+    if req.cv:
+        check_or_400(req.cv, MAX_CV_LEN)
     s = req.settings
     history = [m.model_dump() for m in req.history]
     # first user message is the request, so we need at least 2 user messages
@@ -143,7 +171,7 @@ def feedback(req: FeedbackRequest) -> FeedbackResponse:
         )
 
     messages = build_judge_messages(
-        s.interview_type, s.seniority, req.role, req.job_description, history
+        s.interview_type, s.seniority, req.role, req.job_description, history, req.cv
     )
     try:
         response = judge_completion(get_client(), s.model, messages, s.max_tokens, s.effort)

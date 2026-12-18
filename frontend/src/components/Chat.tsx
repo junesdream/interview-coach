@@ -69,6 +69,7 @@ export default function Chat({ interview, dev, messages, onMessages, onCost, wak
         settings: toSettings(interview, dev),
         role: interview.role,
         job_description: interview.job_description,
+        cv: interview.cv,
         history,
         message: text,
       });

@@ -31,6 +31,7 @@ export type InterviewConfig = {
   style: string;
   role: string;
   job_description: string;
+  cv: string;
 };
 
 export type DevConfig = Pick<
@@ -116,12 +117,16 @@ async function authHeader(): Promise<Record<string, string>> {
 
 async function request<T>(path: string, body?: unknown, timeoutMs = SLOW_TIMEOUT_MS): Promise<T> {
   const auth = await authHeader();
+  // a file upload (FormData) sets its own Content-Type, JSON is stringified
+  const headers = body instanceof FormData ? auth : { "Content-Type": "application/json", ...auth };
+  const payload =
+    body instanceof FormData ? body : body === undefined ? undefined : JSON.stringify(body);
   let res: Response;
   try {
     res = await fetch(API_URL + path, {
       method: body === undefined ? "GET" : "POST",
-      headers: { "Content-Type": "application/json", ...auth },
-      body: body === undefined ? undefined : JSON.stringify(body),
+      headers,
+      body: payload,
       signal: AbortSignal.timeout(timeoutMs),
     });
   } catch (e) {
@@ -160,6 +165,7 @@ export const sendChat = (body: {
   settings: Settings;
   role: string;
   job_description: string;
+  cv: string;
   history: ChatMessage[];
   message: string;
 }) => request<ChatResponse>("/api/chat", body);
@@ -168,8 +174,16 @@ export const getFeedback = (body: {
   settings: Settings;
   role: string;
   job_description: string;
+  cv: string;
   history: ChatMessage[];
 }) => request<FeedbackResponse>("/api/feedback", body);
+
+// text of a PDF, TXT or MD file (job ad or CV)
+export function extractText(file: File) {
+  const form = new FormData();
+  form.append("file", file);
+  return request<{ text: string; chars: number }>("/api/extract", form);
+}
 
 export const getFortune = (body: {
   birthday: string;

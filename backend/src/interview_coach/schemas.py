@@ -75,6 +75,7 @@ class ChatRequest(BaseModel):
     settings: Settings = Settings()
     role: str = ""
     job_description: str = ""
+    cv: str = Field("", max_length=15_000)
     history: list[ChatMessage] = []  # the whole chat so far, without the new message
     message: str
 
@@ -87,11 +88,17 @@ class FeedbackRequest(BaseModel):
     settings: Settings = Settings()
     role: str = ""
     job_description: str = ""
+    cv: str = Field("", max_length=15_000)
     history: list[ChatMessage]
 
 
 class FeedbackResponse(Cost):
     feedback: InterviewFeedback
+
+
+class ExtractResponse(BaseModel):
+    text: str
+    chars: int
 
 
 class FortuneRequest(BaseModel):

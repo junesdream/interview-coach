@@ -40,3 +40,24 @@ def test_history_is_limited():
     messages = build_messages("system", "Developer", "", history)
     assert len(messages) == 2 + MAX_HISTORY
     assert messages[-1]["content"] == str(MAX_HISTORY + 4)
+
+
+CV = "Built a payment app with Rust at ACME"
+
+
+def test_cv_is_in_user_context_not_in_system_prompt():
+    messages = build_messages("system text", ROLE, JD, [], CV)
+    assert CV not in messages[0]["content"]
+    assert f"Candidate CV:\n<<<\n{CV}\n>>>" in messages[1]["content"]
+
+
+def test_no_cv_no_cv_block():
+    messages = build_messages("system text", ROLE, JD, [])
+    assert "CV" not in messages[1]["content"]
+
+
+def test_judge_gets_cv_in_user_message_only():
+    history = [{"role": "user", "content": "hi"}]
+    messages = build_judge_messages("Technical", "Mid", ROLE, JD, history, CV)
+    assert CV not in messages[0]["content"]
+    assert f"Candidate CV:\n<<<\n{CV}\n>>>" in messages[1]["content"]

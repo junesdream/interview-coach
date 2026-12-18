@@ -36,6 +36,7 @@ export default function Feedback({
         settings: toSettings(interview, dev),
         role: interview.role,
         job_description: interview.job_description,
+        cv: interview.cv,
         history: messages.map(({ role, content }) => ({ role, content })),
       });
       onFeedback(res.feedback);

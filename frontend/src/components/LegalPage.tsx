@@ -23,10 +23,6 @@ export default function LegalPage({ title, children }: Props) {
 
       <article className="space-y-4 rounded-[14px] border-[1.5px] border-line bg-card p-6 text-base shadow-card sm:p-8">
         <h1 className="font-heading text-3xl font-bold">{title}</h1>
-        <p className="rounded-[10px] border border-line-divider bg-field px-3.5 py-2.5 text-sm text-muted">
-          Template: replace the placeholders in [BRACKETS] before publishing. This text is not
-          legal advice.
-        </p>
         {children}
       </article>
     </div>
