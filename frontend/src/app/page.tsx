@@ -11,8 +11,10 @@ import Sidebar from "@/components/Sidebar";
 import TopBar from "@/components/TopBar";
 import { getOptions } from "@/lib/api";
 import type { DevConfig, InterviewConfig, InterviewFeedback, Options } from "@/lib/api";
+import { DEFAULT_OPTIONS } from "@/lib/defaults";
+import { useBackendStatus } from "@/lib/useBackendStatus";
 
-// start values, default values (technique is set when the options arrive)
+// start values
 const DEFAULT_INTERVIEW: InterviewConfig = {
   interview_type: "Technical",
   seniority: "Junior",
@@ -21,7 +23,7 @@ const DEFAULT_INTERVIEW: InterviewConfig = {
   job_description: "",
 };
 const DEFAULT_DEV: DevConfig = {
-  technique: "",
+  technique: DEFAULT_OPTIONS.techniques[0],
   model: "openai/gpt-5-mini",
   temperature: 1.0,
   max_tokens: 4000,
@@ -30,8 +32,8 @@ const DEFAULT_DEV: DevConfig = {
 
 export default function Home() {
   // All interview state lives here, the backend stores nothing
-  const [options, setOptions] = useState<Options | null>(null);
-  const [loadError, setLoadError] = useState("");
+  const [options, setOptions] = useState<Options>(DEFAULT_OPTIONS);
+  const status = useBackendStatus();
   const [interview, setInterview] = useState(DEFAULT_INTERVIEW);
   const [dev, setDev] = useState(DEFAULT_DEV);
   const [messages, setMessages] = useState<UiMessage[]>([]);
@@ -40,14 +42,13 @@ export default function Home() {
   const [session, setSession] = useState(0); // new value = fresh Chat and Feedback
   const [resetKey, setResetKey] = useState(0); // new value = input fields show the saved values again
 
+  // the UI starts with DEFAULT_OPTIONS, the real list replaces them once the server answers
   useEffect(() => {
+    if (status !== "ready") return;
     getOptions()
-      .then((o) => {
-        setOptions(o);
-        setDev((d) => ({ ...d, technique: o.techniques[0] }));
-      })
-      .catch((e) => setLoadError(e.message));
-  }, []);
+      .then(setOptions)
+      .catch(() => {}); // keep the defaults
+  }, [status]);
 
   function newInterview() {
     setMessages([]);
@@ -112,11 +113,14 @@ export default function Home() {
         <TopBar
           interview={interview}
           totalCost={totalCost}
+          waking={status === "waking"}
           mobileMenu={<MobileMenu>{sidebar}</MobileMenu>}
         />
 
         <main className="mx-auto w-full max-w-[860px] flex-1 space-y-4 px-4 py-6 sm:px-8">
-          {loadError && <ErrorMessage>{loadError}</ErrorMessage>}
+          {status === "offline" && (
+            <ErrorMessage>Server not reachable. Try again in a minute.</ErrorMessage>
+          )}
           <Chat
             key={`chat-${session}`}
             interview={interview}
@@ -124,6 +128,7 @@ export default function Home() {
             messages={messages}
             onMessages={setMessages}
             onCost={addCost}
+            waking={status === "waking"}
           />
           <Feedback
             key={`feedback-${session}`}

@@ -27,9 +27,10 @@ type Props = {
   messages: UiMessage[];
   onMessages: (messages: UiMessage[]) => void;
   onCost: (usd: number) => void;
+  waking: boolean; // free server is still starting
 };
 
-export default function Chat({ interview, dev, messages, onMessages, onCost }: Props) {
+export default function Chat({ interview, dev, messages, onMessages, onCost, waking }: Props) {
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -148,7 +149,11 @@ export default function Chat({ interview, dev, messages, onMessages, onCost }: P
           ),
         )}
 
-        {loading && <p className="text-muted">Interviewer is thinking...</p>}
+        {loading && (
+          <p className="text-muted">
+            {waking ? "Waiting for the server to wake up…" : "Interviewer is thinking..."}
+          </p>
+        )}
         <div ref={bottomRef} />
       </div>
 

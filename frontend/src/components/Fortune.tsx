@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { Sparkles } from "lucide-react";
 import CollapsibleRow from "@/components/CollapsibleRow";
 import ErrorMessage from "@/components/ErrorMessage";
@@ -15,10 +15,21 @@ type Props = {
   onCost: (usd: number) => void;
 };
 
+// Today as YYYY-MM-DD. Empty on the server, so the prerendered HTML does not depend on the date.
+// "en-CA" gives this format, which is what <input type="date"> needs.
+function useToday(): string {
+  return useSyncExternalStore(
+    () => () => {},
+    () => new Date().toLocaleDateString("en-CA"),
+    () => "",
+  );
+}
+
 export default function Fortune({ role, model, maxTokens, onCost }: Props) {
   const [birthday, setBirthday] = useState("1995-01-01");
-  // "en-CA" gives the date as YYYY-MM-DD, which is what <input type="date"> needs
-  const [interviewDay, setInterviewDay] = useState(new Date().toLocaleDateString("en-CA"));
+  const [interviewDay, setInterviewDay] = useState<string | null>(null); // null = use today
+  const today = useToday();
+  const day = interviewDay ?? today;
   const [result, setResult] = useState<FortuneResponse | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -29,7 +40,7 @@ export default function Fortune({ role, model, maxTokens, onCost }: Props) {
     try {
       const res = await getFortune({
         birthday,
-        interview_day: interviewDay,
+        interview_day: day,
         role,
         model,
         max_tokens: maxTokens,
@@ -62,14 +73,14 @@ export default function Fortune({ role, model, maxTokens, onCost }: Props) {
         <input
           type="date"
           className={`${inputClass} mt-1`}
-          value={interviewDay}
+          value={day}
           onChange={(e) => setInterviewDay(e.target.value)}
         />
       </label>
       <button
         className={secondaryButtonClass}
         onClick={read}
-        disabled={loading || !birthday || !interviewDay}
+        disabled={loading || !birthday || !day}
       >
         {loading ? "Reading the stars..." : "Read my fortune"}
       </button>

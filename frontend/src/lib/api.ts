@@ -2,6 +2,10 @@
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 
+// The free Render server needs about a minute to wake up, so LLM calls wait up to 90 s
+const SLOW_TIMEOUT_MS = 90_000;
+const QUICK_TIMEOUT_MS = 10_000;
+
 export type Role = "user" | "assistant";
 
 export type ChatMessage = { role: Role; content: string };
@@ -86,15 +90,19 @@ function detailToText(detail: unknown): string | undefined {
   return undefined;
 }
 
-async function request<T>(path: string, body?: unknown): Promise<T> {
+async function request<T>(path: string, body?: unknown, timeoutMs = SLOW_TIMEOUT_MS): Promise<T> {
   let res: Response;
   try {
     res = await fetch(API_URL + path, {
       method: body === undefined ? "GET" : "POST",
       headers: { "Content-Type": "application/json" },
       body: body === undefined ? undefined : JSON.stringify(body),
+      signal: AbortSignal.timeout(timeoutMs),
     });
-  } catch {
+  } catch (e) {
+    if (e instanceof DOMException && e.name === "TimeoutError") {
+      throw new Error("The server took too long to answer. Please try again.");
+    }
     throw new Error(`Cannot reach the backend at ${API_URL}. Is it running?`);
   }
 
@@ -111,7 +119,10 @@ async function request<T>(path: string, body?: unknown): Promise<T> {
   return res.json();
 }
 
-export const getOptions = () => request<Options>("/api/options");
+// short timeout: the page calls this again and again while the server wakes up
+export const getHealth = () => request<{ status: string }>("/health", undefined, 5_000);
+
+export const getOptions = () => request<Options>("/api/options", undefined, QUICK_TIMEOUT_MS);
 
 export const sendChat = (body: {
   settings: Settings;

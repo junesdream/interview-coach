@@ -231,3 +231,14 @@
 **Alternative:** A header layout (settings above the chat), a light-first design, or the full shadcn/ui library for all components. The header layout hides settings or pushes the chat down, light-first does not match the design, and full shadcn/ui would add many files and dependencies for a few simple components.
 
 **Learned:** shadcn/ui is copied into the project (`components/ui/sheet.tsx`), so it can be edited to use our own color tokens. The sidebar is used twice (fixed on desktop, in the Sheet on mobile), so ids must be unique (`useId`) and the sheet stays mounted to keep typed values.
+
+
+## Step 28: Instant UI despite cold starts
+
+**What:** The frontend no longer waits for the backend. The option lists (models, tones, techniques, ...) are copied into `src/lib/defaults.ts` as `DEFAULT_OPTIONS`, so the sidebar and chat render at once. On page load the app calls `GET /health` (this wakes the Render server) and repeats it every 5 s for up to 90 s. A hook `useBackendStatus` returns `waking`, `ready` or `offline`. While `waking`, a small pill in the top bar says "Server is starting…". When `ready`, the real options are fetched and replace the defaults. After 90 s without an answer an amber message says "Server not reachable. Try again in a minute." Sending a message while `waking` works: the chat shows "Waiting for the server to wake up…" and the chat, feedback and fortune requests wait up to 90 s.
+
+**Why:** The free Render plan sleeps after some idle time and needs about a minute to start. Before, the sidebar showed "Loading settings..." for that minute and the first visitor (for example a recruiter) saw an empty app. Now the app is usable at once and the wait is explained.
+
+**Alternative:** A keep-alive ping that calls the server every few minutes. Render discourages this on the free plan, and it only hides the problem. Or the paid Render Starter plan, which never sleeps. Better for a real product, but costs money for a portfolio project.
+
+**Learned:** The defaults are a copy of `options.py`, so both files must be changed together. If they differ, the real list from the server wins after a short moment. Waking the server early (on page load, not on the first message) hides most of the wait while the user reads the page.

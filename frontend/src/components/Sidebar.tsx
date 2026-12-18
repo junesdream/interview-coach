@@ -8,7 +8,7 @@ import UserBlock from "@/components/UserBlock";
 import type { DevConfig, InterviewConfig, Options } from "@/lib/api";
 
 type Props = {
-  options: Options | null; // null while the options are loading
+  options: Options;
   interview: InterviewConfig;
   dev: DevConfig;
   resetKey: number;
@@ -38,32 +38,21 @@ export default function Sidebar({
         New interview
       </StampButton>
 
-      {options ? (
-        <>
-          <InterviewSettings
-            options={options}
-            config={interview}
-            resetKey={resetKey}
-            onChange={onChangeInterview}
-          />
-          <div className="space-y-3">
-            <DevSettings
-              options={options}
-              config={dev}
-              resetKey={resetKey}
-              onChange={onChangeDev}
-            />
-            <Fortune
-              role={interview.role}
-              model={dev.model}
-              maxTokens={dev.max_tokens}
-              onCost={onCost}
-            />
-          </div>
-        </>
-      ) : (
-        <p className="text-muted">Loading settings...</p>
-      )}
+      <InterviewSettings
+        options={options}
+        config={interview}
+        resetKey={resetKey}
+        onChange={onChangeInterview}
+      />
+      <div className="space-y-3">
+        <DevSettings options={options} config={dev} resetKey={resetKey} onChange={onChangeDev} />
+        <Fortune
+          role={interview.role}
+          model={dev.model}
+          maxTokens={dev.max_tokens}
+          onCost={onCost}
+        />
+      </div>
 
       <div className="mt-auto">
         <UserBlock />
