@@ -15,7 +15,7 @@ from interview_coach.feedback import InterviewFeedback
 from interview_coach.fortune import biorhythm, chinese_animal, zodiac_sign
 from interview_coach.guard import MAX_INPUT_LEN, MAX_JD_LEN, MAX_ROLE_LEN, check_input
 from interview_coach.llm import (
-    build_fortune_prompt,
+    build_fortune_messages,
     chat_completion,
     fortune_completion,
     judge_completion,
@@ -168,9 +168,9 @@ def fortune(req: FortuneRequest) -> FortuneResponse:
     sign = zodiac_sign(req.birthday)
     animal = chinese_animal(req.birthday)
     rhythm = biorhythm(req.birthday, req.interview_day)
-    prompt = build_fortune_prompt(req.role, sign, animal, rhythm)
+    messages = build_fortune_messages(req.role, sign, animal, rhythm)
     try:
-        response = fortune_completion(get_client(), req.model, prompt, req.max_tokens)
+        response = fortune_completion(get_client(), req.model, messages, req.max_tokens)
     except APIError as e:
         raise HTTPException(status_code=502, detail=f"Request failed: {e}")
 

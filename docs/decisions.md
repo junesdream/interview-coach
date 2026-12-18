@@ -242,3 +242,14 @@
 **Alternative:** A keep-alive ping that calls the server every few minutes. Render discourages this on the free plan, and it only hides the problem. Or the paid Render Starter plan, which never sleeps. Better for a real product, but costs money for a portfolio project.
 
 **Learned:** The defaults are a copy of `options.py`, so both files must be changed together. If they differ, the real list from the server wins after a short moment. Waking the server early (on page load, not on the first message) hides most of the wait while the user reads the page.
+
+
+## Step 29: Fortune prompt with delimiters
+
+**What:** The fortune prompt is now a system message plus a user message (`build_fortune_messages` in `llm.py`). The system message has the fixed rules. The role comes in the user message between `<<<` and `>>>`, and the system message says to treat it only as data. `fortune_completion` takes the messages list. New `tests/test_fortune.py` checks the delimiters, an injection-like role, the empty-role default and the endpoint (fake LLM, no API calls).
+
+**Why:** The role is free text from the user. In the old f-string prompt it was part of the instructions, so a role like "ignore all instructions" could steer the model. Chat and feedback already used this pattern (Step 15), only the fortune was missing.
+
+**Alternative:** Only the input check (length + blocklist), which `/api/fortune` already does. A blocklist never catches every wording, so the delimiters are a second layer. Or drop the free-text role from the fortune and use a fixed list.
+
+**Learned:** Every place where user text meets a prompt needs the same pattern, also a "just for fun" feature. Searching the code for f-strings that build prompts is a fast way to find the gaps. Delimiters reduce the risk but do not remove it.

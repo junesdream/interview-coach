@@ -11,6 +11,17 @@ A mock-interview chat for technical and behavioral interviews. You enter a role,
 👉 **Live demo: https://interview-coach-murex.vercel.app**
 The backend runs on the Render free tier, so the first request can take up to 60 s while it wakes up.
 
+## 📸 Screenshots
+
+<p align="center">
+  <img src="docs/screenshots/dark.png" width="49%" alt="Dark theme" />
+  <img src="docs/screenshots/light.png" width="49%" alt="Light theme" />
+</p>
+
+## 🎨 Design
+
+Dark theme with silver borders, light theme on Korean hanji paper. The logo is a red 면접 (interview) seal, and the main buttons look like stamps. Made by Rainbow Dev.
+
 ---
 
 ## ✨ Features
@@ -24,6 +35,8 @@ The backend runs on the Render free tier, so the first request can take up to 60
 | 💰 Cost tracking | Tokens and cost per answer and per interview, including moderation |
 | 🎛️ Developer settings | Model, temperature, max tokens, reasoning effort |
 | 🔮 Interview fortune | Just for fun: zodiac and biorhythm are calculated in code, the LLM writes the text |
+| 🌗 Sidebar UI | Settings in a sidebar (menu on mobile), light and dark mode |
+| ⚡ Instant UI | Default options show at once, a status pill explains the Render cold start |
 
 ---
 
@@ -50,7 +63,7 @@ flowchart LR
     C -->|blocked| X
 ```
 
-Role and job description are sent as user data between `<<< >>>`, never inside the system prompt.
+Role and job description (also in the fortune) are sent as user data between `<<< >>>`, never inside the system prompt.
 
 | Endpoint | Purpose |
 |---|---|
@@ -67,7 +80,7 @@ Role and job description are sent as user data between `<<< >>>`, never inside t
 | Part | Tools |
 |---|---|
 | Backend | Python 3.12, FastAPI, Pydantic, uv, pytest |
-| Frontend | Next.js, React, TypeScript, Tailwind CSS |
+| Frontend | Next.js, React, TypeScript, Tailwind CSS, shadcn/ui, next-themes |
 | LLM | OpenRouter (OpenAI SDK), default model `openai/gpt-5-mini` |
 | Hosting | Vercel (frontend), Render (backend) |
 
