@@ -253,3 +253,14 @@
 **Alternative:** Only the input check (length + blocklist), which `/api/fortune` already does. A blocklist never catches every wording, so the delimiters are a second layer. Or drop the free-text role from the fortune and use a fixed list.
 
 **Learned:** Every place where user text meets a prompt needs the same pattern, also a "just for fun" feature. Searching the code for f-strings that build prompts is a fast way to find the gaps. Delimiters reduce the risk but do not remove it.
+
+
+## Step 30: Login with Supabase (frontend)
+
+**What:** Optional sign-in with Supabase Auth in the frontend, two ways: "Continue with GitHub" (OAuth) or an email magic link (no password). `lib/supabase.ts` creates one browser client (PKCE flow). `AuthProvider` keeps `user`, `session` and `loading` in a React context (`getSession` on mount + `onAuthStateChange`). `SignInDialog` has the GitHub button on top, then "or" and the email form. The sidebar block shows "Guest" + "Sign in", or the email + "Sign out". If a session exists, `lib/api.ts` adds `Authorization: Bearer <access_token>` to every request. The privacy page mentions that Supabase stores the email. The backend does not check the token yet, that is the next phase.
+
+**Why:** Login is the base for saving interviews per user later. Neither way needs a password to store, reset or leak. GitHub needs no email at all: one click, and the audience of this project (developers) has an account. This matters because the built-in Supabase email sender is rate limited, so magic links can arrive late or be refused. The magic link stays for people without GitHub. Supabase has a free tier, an EU region, and the sign-in logic is already built, so only the UI is ours.
+
+**Alternative:** Clerk (ready-made UI, but more vendor lock-in and a paid plan for more users) or Auth.js (runs in our own Next.js app, but we would need our own database and email sending, and the Python backend would need a way to check its sessions).
+
+**Learned:** The Supabase client is created on first use in the browser, not at import time, so the server never builds it during prerender (important with Cache Components). The app still works without login: no session means no header. The backend can later check the JWT without a second user database.

@@ -35,6 +35,12 @@ export default function PrivacyPage() {
         your browser (local storage) so it is remembered.
       </p>
 
+      <h2 className={h2}>Sign-in</h2>
+      <p className="text-muted">
+        If you sign in, your email address is stored by Supabase (EU region, Frankfurt) only to log
+        you in.
+      </p>
+
       <h2 className={h2}>Your rights</h2>
       <p className="text-muted">
         You can ask [YOUR NAME] at [EMAIL] about data related to you. Details for your country:

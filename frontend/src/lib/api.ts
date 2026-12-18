@@ -1,5 +1,7 @@
 // All calls to the FastAPI backend live here. The types match backend/.../schemas.py.
 
+import { getSupabase } from "@/lib/supabase";
+
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 
 // The free Render server needs about a minute to wake up, so LLM calls wait up to 90 s
@@ -90,12 +92,20 @@ function detailToText(detail: unknown): string | undefined {
   return undefined;
 }
 
+// "Bearer <token>" header if someone is signed in, nothing otherwise
+async function authHeader(): Promise<Record<string, string>> {
+  const { data } = await getSupabase().auth.getSession();
+  const token = data.session?.access_token;
+  return token ? { Authorization: `Bearer ${token}` } : {};
+}
+
 async function request<T>(path: string, body?: unknown, timeoutMs = SLOW_TIMEOUT_MS): Promise<T> {
+  const auth = await authHeader();
   let res: Response;
   try {
     res = await fetch(API_URL + path, {
       method: body === undefined ? "GET" : "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", ...auth },
       body: body === undefined ? undefined : JSON.stringify(body),
       signal: AbortSignal.timeout(timeoutMs),
     });
